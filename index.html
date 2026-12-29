@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 语言农场 · 星露谷风 C 语言自学闯关</title>
+<style>
+:root{
+  --sky:#bfe8ff; --grass:#7ec850; --grass-d:#4e9a3c;
+  --wood:#8a5a2b; --wood-d:#4e2f14; --wood-l:#c98d4e; --wood-m:#a06a35;
+  --cream:#fdf3d7; --cream-d:#f3e2b8; --paper:#fffaf0;
+  --ink:#3a2a18; --ink-l:#6b5233;
+  --green:#5fb83f; --green-d:#2f6b25; --red:#d9534f; --red-d:#8c2f2c;
+  --gold:#f5c542; --blue:#3b82f6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 20% 0%, #e9f8ff 0%, transparent 55%),
+    linear-gradient(180deg,#bfe8ff 0%,#dff4ff 18%,#cdeeb0 42%,#9bd46a 70%,#6fbf4a 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  font-size:15px; line-height:1.65;
+  -webkit-print-color-adjust:exact;
+}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 48px}
+.wrap.narrow{max-width:860px}
+p{margin:0 0 8px}
+ul{margin:4px 0 8px;padding-left:20px}
+li{margin:0 0 4px}
+b,strong{color:#2a1c0e}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 14px;background:linear-gradient(#a06a35,#7a4a21 55%,#6a3f1c);
+  border-bottom:4px solid #4e2f14;box-shadow:0 4px 0 rgba(40,20,5,.3);color:#ffe9c0;
+}
+.logo{font-weight:900;font-size:18px;letter-spacing:1px;text-shadow:2px 2px 0 #4e2f14;white-space:nowrap;cursor:pointer}
+.lvbadge{background:linear-gradient(#ffe066,#f5b52e);color:#4e2f14;border:2px solid #8a5a12;border-radius:6px;padding:2px 9px;font-weight:900;font-size:12px;white-space:nowrap;box-shadow:0 2px 0 #8a5a12}
+.xpwrap{flex:1;min-width:110px;max-width:320px}
+.xpbar{height:14px;background:#3a2410;border:2px solid #2a1808;border-radius:8px;overflow:hidden}
+.xpfill{height:100%;background:linear-gradient(#ffe066,#f5b52e);transition:width .4s}
+.xptext{font-size:11px;color:#ffe9c0;margin-top:1px;text-shadow:1px 1px 0 #3a2410}
+.streak{font-size:12px;font-weight:700;color:#ffe9c0;white-space:nowrap}
+.iconbtn{
+  background:#fff6df;color:#5c3a1e;border:2px solid #4e2f14;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;
+  cursor:pointer;box-shadow:0 3px 0 #4e2f14;white-space:nowrap;position:relative;
+}
+.iconbtn:hover{filter:brightness(1.05)}
+.iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #4e2f14}
+.badge-dot{display:inline-block;background:#d9534f;color:#fff;border-radius:10px;font-size:11px;padding:0 5px;margin-left:3px;border:1px solid #8c2f2c}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-weight:800;font-size:15px;color:#fff;background:linear-gradient(#7ed957,#4ea832);
+  border:3px solid #2f5e1f;border-radius:7px;padding:8px 16px;cursor:pointer;
+  box-shadow:0 4px 0 #2f5e1f,0 6px 0 rgba(0,0,0,.18);text-shadow:0 2px 0 rgba(0,0,0,.22);
+  transition:transform .05s,box-shadow .05s,filter .1s;letter-spacing:.5px;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2f5e1f}
+.btn.small{font-size:13px;padding:5px 10px;border-width:2px;box-shadow:0 3px 0 #2f5e1f}
+.btn.wood{background:linear-gradient(#c98d4e,#9a6633);border-color:#4e2f14;box-shadow:0 4px 0 #4e2f14}
+.btn.gold{background:linear-gradient(#ffe066,#f0b32c);border-color:#8a5a12;box-shadow:0 4px 0 #8a5a12;color:#4e2f14;text-shadow:none}
+.btn.red{background:linear-gradient(#ef6b62,#c9413a);border-color:#7a211d;box-shadow:0 4px 0 #7a211d}
+.btn.ghost{background:#fff6df;color:#5c3a1e;border-color:#a06a35;box-shadow:0 4px 0 #a06a35;text-shadow:none}
+.btn.ghost.small{box-shadow:0 3px 0 #a06a35}
+.btn:disabled{filter:grayscale(.7);opacity:.6;cursor:not-allowed}
+
+/* ---------- panels ---------- */
+.panel{
+  background:var(--cream);border:4px solid var(--wood-d);border-radius:6px;
+  box-shadow:inset 0 0 0 3px var(--wood-l),6px 6px 0 rgba(40,20,5,.3);padding:14px 16px;
+}
+.ptitle{
+  font-weight:900;font-size:16px;color:#4e2f14;margin:-14px -16px 12px;padding:8px 14px;
+  background:linear-gradient(#d9a05b,#b97a3c);border-bottom:3px solid var(--wood-d);letter-spacing:1px;
+  text-shadow:1px 1px 0 rgba(255,255,255,.25);
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:10px;overflow:hidden;border:4px solid var(--wood-d);box-shadow:0 7px 0 rgba(40,20,5,.3);margin-bottom:18px;background:#8fd3ff}
+.hero svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+.hero-content{
+  position:absolute;left:22px;top:50%;transform:translateY(-50%);width:min(520px,58%);
+  background:rgba(255,250,240,.94);border:4px solid var(--wood-d);border-radius:6px;
+  box-shadow:inset 0 0 0 3px var(--wood-l),6px 6px 0 rgba(40,20,5,.3);padding:14px 18px 16px;
+}
+.hero-kicker{font-size:12px;font-weight:700;color:#8a5a12;letter-spacing:2px;margin-bottom:2px}
+.hero h1{margin:0 0 4px;font-size:clamp(26px,4vw,40px);color:#7a3a12;letter-spacing:3px;text-shadow:2px 2px 0 #ffe066,4px 4px 0 rgba(0,0,0,.18)}
+.hero-sub{margin:0 0 10px;font-size:13.5px;color:#5c3a1e;line-height:1.7}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.cloud{animation:drift 14s ease-in-out infinite alternate}
+.cloud2{animation-duration:19s;animation-delay:-4s}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-46px)}}
+
+/* ---------- home layout ---------- */
+.home-cols{display:flex;flex-direction:column;gap:16px}
+.taskgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.task{
+  background:var(--paper);border:3px solid #c9a76b;border-radius:8px;padding:10px 12px;
+  box-shadow:0 3px 0 #c9a76b;display:flex;flex-direction:column;gap:6px;min-height:96px;
+}
+.task .tk-icon{font-size:20px}
+.task .tk-title{font-weight:800;color:#4e2f14;font-size:14px}
+.task .tk-desc{font-size:12.5px;color:#6b5233;flex:1}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.ch-card{
+  background:var(--paper);border:3px solid var(--wood-d);border-radius:8px;padding:10px 12px;
+  box-shadow:inset 0 0 0 2px var(--wood-l),4px 4px 0 rgba(40,20,5,.25);cursor:pointer;
+  transition:transform .08s,box-shadow .08s;position:relative;
+}
+.ch-card:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px var(--wood-l),4px 8px 0 rgba(40,20,5,.28)}
+.ch-card.locked{filter:grayscale(.75);opacity:.75;cursor:not-allowed}
+.ch-card.locked:hover{transform:none}
+.ch-card.cleared{background:#f6ffe9}
+.ch-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.ch-icon{font-size:22px}
+.ch-no{font-size:11px;font-weight:800;color:#8a5a12;letter-spacing:1px}
+.ch-crown{margin-left:auto;font-size:16px}
+.ch-title{font-weight:900;font-size:16px;color:#4e2f14}
+.ch-sub{font-size:12px;color:#6b5233;margin-bottom:6px}
+.stars{color:#f0b32c;font-size:15px;letter-spacing:1px;text-shadow:1px 1px 0 #8a5a12}
+.star-num{font-size:11px;color:#8a5a12;margin-left:6px;letter-spacing:0}
+.ch-foot{margin-top:6px;font-size:12px;font-weight:700;color:#2f6b25}
+.ch-card.locked .ch-foot{color:#6b5233}
+.footnote{margin-top:14px;font-size:12px;color:#4e5c2f;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.savegrid{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- chapter ---------- */
+.crumb{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;font-size:13px;color:#4e2f14;font-weight:700}
+.ch-head-panel{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.ch-bigicon{font-size:44px;background:#fff6df;border:3px solid var(--wood-d);border-radius:10px;padding:6px 10px;box-shadow:0 4px 0 rgba(40,20,5,.3)}
+.ch-headtext h2{margin:0;font-size:24px;color:#4e2f14;letter-spacing:1px}
+.ch-headtext .sub{font-size:13px;color:#6b5233}
+.ch-files{font-size:12px;color:#8a5a12;font-weight:700;margin-top:2px}
+.lv-row{
+  display:flex;align-items:center;gap:12px;background:var(--paper);border:3px solid #c9a76b;border-radius:8px;
+  padding:10px 12px;margin-bottom:10px;box-shadow:0 3px 0 #c9a76b;
+}
+.lv-row.locked{filter:grayscale(.6);opacity:.8}
+.lv-icon{font-size:24px;width:38px;text-align:center}
+.lv-info{flex:1;min-width:0}
+.lv-title{font-weight:800;color:#4e2f14}
+.lv-meta{font-size:12.5px;color:#6b5233}
+.lv-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.lv-right .stars{font-size:14px}
+.mini-stars{color:#f0b32c;letter-spacing:1px}
+.mini-stars .off{color:#d9c9a0;text-shadow:none}
+
+/* ---------- cards ---------- */
+.cardpaper{
+  background:var(--paper);border:4px solid var(--wood-d);border-radius:6px;
+  box-shadow:inset 0 0 0 3px var(--wood-l),6px 6px 0 rgba(40,20,5,.3);padding:18px 22px;
+}
+.card-kicker{font-size:12px;font-weight:800;color:#8a5a12;letter-spacing:2px}
+.card-title{margin:4px 0 10px;font-size:21px;color:#7a3a12;letter-spacing:1px}
+.card-html{font-size:15px}
+.card-html code,.note code,.qstem code,.fb-explain code,.opt code,.lv-meta code{
+  background:#f3e3bd;color:#7a3a12;border:1px solid #e2c894;border-radius:4px;padding:0 4px;
+  font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:13px;
+}
+pre{
+  background:#2f2a24;color:#f3e9d2;padding:10px 12px;border-radius:6px;overflow-x:auto;
+  font-size:13px;line-height:1.55;border:2px solid #1e1a15;margin:8px 0 10px;
+}
+pre code{background:none;border:none;padding:0;color:inherit;font-family:Consolas,"Cascadia Mono","Courier New",monospace}
+.note{background:#fff3c4;border:2px solid #f0c94e;border-left:7px solid #f5c542;border-radius:4px;padding:8px 12px;margin-top:12px;font-size:13.5px}
+.cardnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dot{width:11px;height:11px;background:#d9c9a0;border:2px solid #4e2f14;border-radius:2px}
+.dot.on{background:#f5c542}
+.cardnav-btns{display:flex;gap:10px}
+
+/* ---------- quiz ---------- */
+.quizhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.quiztitle{font-weight:800;color:#4e2f14;font-size:14px;flex:1;min-width:0}
+.quizprog{font-size:12px;font-weight:700;color:#5c3a1e;background:#fff6df;border:2px solid #a06a35;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.progline{height:12px;background:#3a2410;border:2px solid #2a1808;border-radius:7px;overflow:hidden;margin-bottom:10px}
+.progfill{height:100%;background:linear-gradient(#ffe066,#f0b32c);transition:width .3s}
+.bossbar{display:flex;align-items:center;gap:10px;background:#3a1c1c;border:3px solid #2a0f0f;border-radius:8px;padding:8px 10px;margin-bottom:8px;color:#ffe9c0;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.bossemoji{font-size:28px}
+.bossinfo{flex:1;min-width:0}
+.bossname{font-weight:900;font-size:14px;letter-spacing:1px}
+.bosshp-text{font-weight:700;font-size:12px;color:#ffb3b3;margin-left:6px}
+.bosshp{height:14px;background:#1a0a0a;border:2px solid #0d0505;border-radius:8px;overflow:hidden;margin-top:3px}
+.bosshp>div{height:100%;background:linear-gradient(#ff8a8a,#c9413a);transition:width .3s}
+.timer{font-weight:900;font-size:16px;background:#ffe066;color:#4e2f14;border:2px solid #8a5a12;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.timer.low{background:#ff6b62;color:#fff;border-color:#7a211d;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.combo-line{min-height:24px;display:flex;align-items:center;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+.combo{font-weight:900;color:#e8590c;text-shadow:1px 1px 0 #fff3c4;font-size:15px}
+.hearts{font-size:16px;letter-spacing:2px}
+.reviewline{font-size:13px;font-weight:700;color:#5c3a1e;margin-bottom:6px}
+.qcard{
+  background:var(--paper);border:4px solid var(--wood-d);border-radius:6px;
+  box-shadow:inset 0 0 0 3px var(--wood-l),6px 6px 0 rgba(40,20,5,.3);padding:16px 18px;
+}
+.qtag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;color:#fff;background:#8a5a2b;border:2px solid #4e2f14;border-radius:4px;padding:1px 8px;margin-bottom:8px}
+.qtag.v{background:#3b82f6;border-color:#1e40af}
+.qtag.x{background:#2f9e44;border-color:#1b5e20}
+.qstem{font-size:15px;margin-bottom:10px;word-break:break-word}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fffaf0;
+  border:3px solid #c9a76b;border-radius:8px;padding:9px 12px;margin:8px 0;cursor:pointer;
+  font-size:14.5px;color:var(--ink);box-shadow:0 3px 0 #c9a76b;transition:transform .06s,background .1s;
+}
+.opt:hover:not(:disabled){background:#fff3d0;transform:translateY(-1px)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #c9a76b}
+.opt .letter{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#c98d4e;color:#fff;font-weight:900;border-radius:6px;border:2px solid #7a4a21;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.opt .opt-text{flex:1;padding-top:2px;word-break:break-word}
+.opt.correct{background:#e6f7d9;border-color:#4ea832;box-shadow:0 3px 0 #4ea832}
+.opt.correct .letter{background:#4ea832;border-color:#2f5e1f}
+.opt.wrong{background:#ffe3e0;border-color:#d9534f;box-shadow:0 3px 0 #d9534f}
+.opt.wrong .letter{background:#d9534f;border-color:#8c2f2c}
+.opt.dim{opacity:.6}
+.opt:disabled{cursor:default}
+.feedback{margin-top:12px;border-radius:8px;padding:10px 12px;border:3px solid}
+.feedback.ok{background:#eaf9e0;border-color:#4ea832}
+.feedback.bad{background:#fff0ee;border-color:#d9534f}
+.fb-head{font-weight:900;font-size:15px;margin-bottom:4px}
+.feedback.ok .fb-head{color:#2f6b25}
+.feedback.bad .fb-head{color:#8c2f2c}
+.fb-explain{font-size:14px}
+.fb-actions{margin-top:10px;text-align:right}
+.kbdhint{margin-top:10px;text-align:center;font-size:12px;color:#4e5c2f}
+
+/* ---------- result ---------- */
+.result-panel{background:var(--paper);border:4px solid var(--wood-d);border-radius:6px;box-shadow:inset 0 0 0 3px var(--wood-l),6px 6px 0 rgba(40,20,5,.3);padding:22px 24px;text-align:center}
+.stamp{
+  display:inline-block;font-weight:900;font-size:34px;letter-spacing:4px;padding:6px 22px;border:6px solid;border-radius:12px;
+  transform:rotate(-6deg);margin:4px 0 8px;
+}
+.stamp.win{color:#c9413a;border-color:#c9413a;background:#fff6ef;text-shadow:2px 2px 0 #ffe066}
+.stamp.lose{color:#6b5233;border-color:#6b5233;background:#f6f1e3}
+.bigstars{font-size:34px;letter-spacing:6px;color:#f0b32c;text-shadow:2px 2px 0 #8a5a12;margin:2px 0 6px}
+.bigstars .off{color:#d9c9a0;text-shadow:none}
+.res-sub{font-size:14px;color:#5c3a1e;margin-bottom:12px}
+.res-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0 14px}
+.res-stat{background:#fff6df;border:3px solid #c9a76b;border-radius:8px;padding:8px 6px}
+.res-stat .n{font-size:20px;font-weight:900;color:#4e2f14}
+.res-stat .l{font-size:12px;color:#6b5233}
+.res-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- review / badges ---------- */
+.wrong-item{display:flex;gap:10px;align-items:center;background:var(--paper);border:3px solid #c9a76b;border-radius:8px;padding:8px 10px;margin-bottom:8px;box-shadow:0 3px 0 #c9a76b}
+.wrong-item .wi-main{flex:1;min-width:0}
+.wrong-item .wi-stem{font-size:13.5px;color:#3a2a18;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrong-item .wi-meta{font-size:12px;color:#6b5233}
+.wrong-item .wi-due{font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.wi-due.due{background:#ffe3e0;color:#8c2f2c;border:2px solid #d9534f}
+.wi-due.wait{background:#e8f1ff;color:#1e40af;border:2px solid #3b82f6}
+.badgegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.badge{background:var(--paper);border:3px solid var(--wood-d);border-radius:8px;padding:12px;text-align:center;box-shadow:inset 0 0 0 2px var(--wood-l),3px 3px 0 rgba(40,20,5,.25)}
+.badge.locked{filter:grayscale(1);opacity:.6}
+.badge .b-icon{font-size:30px}
+.badge .b-name{font-weight:900;font-size:14px;color:#4e2f14;margin-top:2px}
+.badge .b-desc{font-size:12px;color:#6b5233;margin-top:2px}
+.statrow{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#4e2f14;font-weight:700;margin-top:6px}
+
+/* ---------- toasts ---------- */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:80vw}
+.toast{background:#fff7df;border:3px solid #4e2f14;border-radius:6px;box-shadow:4px 4px 0 rgba(0,0,0,.3);padding:9px 13px;font-weight:800;font-size:13.5px;color:#4e2f14;animation:pop .25s ease-out}
+.toast.good{background:#eaf9e0;border-color:#2f6b25;color:#2f6b25}
+.toast.bad{background:#ffe9e6;border-color:#8c2f2c;color:#8c2f2c}
+@keyframes pop{from{transform:translateY(12px) scale(.9);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+
+@media (max-width:760px){
+  .hero-content{position:static;width:auto;transform:none;margin:10px;box-shadow:inset 0 0 0 3px var(--wood-l),4px 4px 0 rgba(40,20,5,.3)}
+  .hero{background:#8fd3ff}
+  .hero svg{display:none}
+  .hero::before{content:"";display:block;height:110px;background:
+    radial-gradient(circle at 85% 30%,#ffe066 0 22px,transparent 23px),
+    linear-gradient(180deg,#8fd3ff 0%,#d9f2ff 55%,#8fd36a 56%,#5aad3c 100%)}
+  .hero-content{margin-top:-80px;position:relative;left:auto;top:auto}
+  .topbar{padding:6px 10px;gap:6px}
+  .logo{font-size:15px}
+  .xpwrap{order:9;flex-basis:100%;max-width:none}
+  .chgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .wrap{padding:10px 10px 40px}
+  .cardpaper,.qcard{padding:12px 12px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts" class="toasts"></div>
+<script>
+const DATA = {"chapters":[{"id":"ch1","title":"初入田园","subtitle":"C 程序初体验","icon":"🌱","files":"课件 01 · 02","boss":"瞌睡史莱姆","intro":"认识程序结构、编译过程和 C 的基本规矩，种下第一颗种子。","levels":[{"id":"ch1-l0","type":"practice","title":"练习 · 语言基础","qids":["o12_1","o12_2","o12_3","o12_4","o12_5","o12_6","o12_7","o12_8","o12_9","o12_10"]},{"id":"ch1-l1","type":"practice","title":"加餐 · 编译与规范","qids":["x1_1","x1_2","x1_3","x1_4","x1_5"]},{"id":"ch1-l2","type":"boss","title":"Boss · 瞌睡史莱姆","pool":["v12_1","v12_2","v12_3","v12_4","v12_5","v12_6","v12_7","v12_8","v12_9","v12_10"]}],"cards":[{"title":"一个 C 程序长什么样","html":"<p>一个 C 程序由<b>预处理指令<\/b>和<b>函数<\/b>组成，程序永远从 <code>main<\/code> 函数开始执行。<\/p>\n<ul>\n<li><code>#include &lt;stdio.h&gt;<\/code>：预处理指令，把标准输入输出头文件的内容“搬”进来。<\/li>\n<li><code>main<\/code> 是入口函数；<code>printf<\/code> 是 <code>stdio.h<\/code> 里声明的库函数。<\/li>\n<li>每条语句以<b>分号<\/b>结尾；花括号 <code>{ }<\/code> 把多条语句组成复合语句。<\/li>\n<li>注释：<code>//<\/code> 单行注释，<code>/* ... */<\/code> 可跨行，<b>不能嵌套<\/b>；注释在编译前被忽略，不影响运行速度。<\/li>\n<\/ul>","code":"#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, World!\\n\");\n    return 0;\n}","note":"C 语言是编译型语言：源代码要经过“翻译”才能变成可执行文件。"},{"title":"从 .c 到 .exe：编译四步","html":"<p>C 程序从源文件变成可执行文件，依次经过四个阶段：<\/p>\n<ul>\n<li><b>预处理<\/b>：展开 <code>#include<\/code>、替换宏、删除注释，生成 <code>.i<\/code> 文件。<\/li>\n<li><b>编译<\/b>：把预处理后的代码翻译成汇编语言，生成 <code>.s<\/code> 文件。<\/li>\n<li><b>汇编<\/b>：把汇编代码变成机器码目标文件（<code>.o<\/code> / Windows 下 <code>.obj<\/code>）。<\/li>\n<li><b>链接<\/b>：把目标文件和库函数拼在一起，生成可执行文件（<code>.exe<\/code> / <code>a.out<\/code>）。<\/li>\n<\/ul>\n<p><b>编译错误<\/b>（语法错、类型错）发生在编译阶段；<b>链接错误<\/b>（如 undefined reference）发生在链接阶段。<\/p>","note":"常见链接错误：函数只有声明没有定义，或忘记把 .c 文件加入工程。"},{"title":"标识符、关键字与代码风格","html":"<p><b>标识符<\/b>用来给变量、函数、类型起名字。合法标识符的规则：<\/p>\n<ul>\n<li>只能由字母、数字、下划线组成，<b>不能以数字开头<\/b>；<\/li>\n<li><b>区分大小写<\/b>（<code>count<\/code> 与 <code>Count<\/code> 不同）；<\/li>\n<li>不能是 C 的<b>关键字<\/b>：<code>int<\/code>、<code>return<\/code>、<code>if<\/code>、<code>for<\/code>、<code>while<\/code>、<code>struct<\/code>、<code>const<\/code>、<code>static<\/code>、<code>sizeof<\/code>……<\/li>\n<li>不能包含空格、连字符 <code>-<\/code> 等特殊符号。<\/li>\n<\/ul>\n<p>风格建议：见名知意，单词用下划线连接（<code>age_of_dog<\/code>）或驼峰（<code>taxRate<\/code>）；常量全大写；缩进 4 个空格；左花括号不单独占行。<\/p>","note":"易错：<code>3sum<\/code>、<code>my-var<\/code>、<code>int<\/code> 都不是合法标识符；<code>_count<\/code> 合法。"},{"title":"输入输出第一课","html":"<p><code>printf<\/code> 按格式输出，<code>scanf<\/code> 按格式读入：<\/p>\n<ul>\n<li>格式符：<code>%d<\/code> int、<code>%ld<\/code> long、<code>%u<\/code> unsigned、<code>%f<\/code> float、<code>%lf<\/code> double、<code>%c<\/code> 字符、<code>%s<\/code> 字符串、<code>%x<\/code> 十六进制、<code>%o<\/code> 八进制。<\/li>\n<li><code>scanf<\/code> 的变量前必须加 <b>&amp;<\/b>（取地址），但字符数组名本身就是地址，不用加。<\/li>\n<li><code>%s<\/code> 读字符串遇到空白就停止，所以 <code>scanf(\"%s\", s)<\/code> 只能读一个单词。<\/li>\n<li><code>printf<\/code> 里写 <code>\\n<\/code> 才是换行；<code>\\t<\/code> 是制表符；<code>%%<\/code> 输出百分号本身。<\/li>\n<\/ul>","code":"int n;\nchar c;\nscanf(\"%d %c\", &n, &c);\nprintf(\"n=%d, c=%c\\n\", n, c);","note":"<code>scanf(\"%d\", n)<\/code> 少了 <code>&amp;<\/code> 是典型错误；<code>double<\/code> 输入要用 <code>%lf<\/code>。"}],"bossIcon":"🟢"},{"id":"ch2","title":"种子与土壤","subtitle":"变量、数据类型与数制","icon":"📦","files":"课件 02 · 03","boss":"乱码蘑菇","intro":"数据类型、常量、补码、存储类——变量就像田里的种子，各有各的脾气。","levels":[{"id":"ch2-l0","type":"practice","title":"练习 · 数制与补码","qids":["o11_1","o11_2","o11_3","o11_4","o11_5","o11_6","o11_7","o11_8","o11_9","o11_10"]},{"id":"ch2-l1","type":"practice","title":"加餐 · 类型与存储类","qids":["x2_1","x2_2","x2_3","x2_4","x2_5","x2_6"]},{"id":"ch2-l2","type":"boss","title":"Boss · 乱码蘑菇","pool":["v11_1","v11_2","v11_3","v11_4","v11_5","v11_6","v11_7","v11_8","v11_9","v11_10"]}],"cards":[{"title":"变量三要素与数据类型","html":"<p>每个变量都有三个属性：<b>类型<\/b>（决定占多少字节、怎么解释）、<b>地址<\/b>、<b>值<\/b>。<\/p>\n<ul>\n<li>常见类型：<code>char<\/code> 1 字节、<code>short<\/code> 2 字节、<code>int<\/code> 4 字节、<code>long<\/code> 4/8 字节、<code>float<\/code> 4 字节、<code>double<\/code> 8 字节（具体以平台为准）。<\/li>\n<li><code>sizeof<\/code> 运算符求类型或对象占用的字节数，结果类型是 <code>size_t<\/code>。<\/li>\n<li>有符号 vs 无符号：8 位有符号 <code>char<\/code> 是 −128～127，无符号是 0～255。<\/li>\n<li>局部变量不初始化时值<b>不确定<\/b>（垃圾值），使用前必须先赋值。<\/li>\n<\/ul>","code":"int a = 10;\ndouble d = 3.5;\nchar ch = 'A';\nprintf(\"%zu %zu %zu\\n\", sizeof(a), sizeof(d), sizeof(ch));","note":"整数溢出会“回绕”：<code>unsigned char c = 300;<\/code> 实际得到 44。"},{"title":"常量与字面量","html":"<p>常量是程序中固定不变的值，常见写法：<\/p>\n<ul>\n<li><b>整数<\/b>：十进制 <code>123<\/code>、八进制 <code>0173<\/code>（0 开头）、十六进制 <code>0x7B<\/code>；后缀 <code>u<\/code> 无符号、<code>l<\/code> 长整型。<\/li>\n<li><b>浮点<\/b>：<code>3.14<\/code>、<code>1.79e-1<\/code>（= 0.179）、<code>.5<\/code>；后缀 <code>f<\/code> 表示 float。<\/li>\n<li><b>字符<\/b>：单引号 <code>'A'<\/code>、<code>'\\n'<\/code>、<code>'\\0'<\/code>、<code>'\\x41'<\/code>、<code>'\\101'<\/code>（八进制 65 = 'A'）。<\/li>\n<li><b>字符串<\/b>：双引号 <code>\"abc\"<\/code>，末尾自动加 <code>'\\0'<\/code>，占 4 个字节。<\/li>\n<li><code>const<\/code> 定义只读变量：<code>const int N = 10;<\/code> 之后不能修改 N。<\/li>\n<\/ul>","note":"易混：<code>'A'<\/code> 是字符常量，<code>\"A\"<\/code> 是字符串字面量（2 字节：'A' 和 '\\0'）。"},{"title":"数制、补码与溢出","html":"<ul>\n<li><b>位值计数法<\/b>：十进制 642 = 6×10² + 4×10 + 2；R 进制同理，二进制基为 2。<\/li>\n<li><b>十进制转 R 进制<\/b>：除 R 取余、倒序排列；十进制转二/八/十六进制后按 4 位或 3 位分组互转。<\/li>\n<li><b>补码<\/b>：负数 = 对应正数按位取反再 +1。8 位补码中 <code>-7<\/code> = <code>11111001<\/code>；范围 −128～127。<\/li>\n<li><b>溢出<\/b>：结果超出类型范围，无符号数按 2ⁿ 取模回绕；有符号溢出是未定义行为，要避免。<\/li>\n<li><b>浮点数<\/b>：用 IEEE 754 近似存储，所以 <code>0.1<\/code> 并不精确；不要用 <code>==<\/code> 比较两个浮点数。<\/li>\n<\/ul>","code":"0xDEF        // 十进制 3567\n0143         // 八进制 99\n-7 的 8 位补码：1000 0111 → 1111 1001\n1.79e-01     // = 0.179","note":"十六进制 <code>0xDEF<\/code> = 13×256 + 14×16 + 15 = 3567。"},{"title":"存储类：auto / register / static / extern","html":"<ul>\n<li><code>auto<\/code>：默认的局部变量存储类，可省略不写，进入函数创建、离开释放。<\/li>\n<li><code>register<\/code>：建议编译器把变量放进寄存器（快）；不能对它取地址 <code>&amp;<\/code>，只是建议。<\/li>\n<li><code>static<\/code>：① 修饰局部变量：只初始化一次，生命周期持续到程序结束，但作用域仍在函数内；② 修饰全局变量/函数：只在本文件可见。<\/li>\n<li><code>extern<\/code>：声明“变量/函数在别处定义”，不分配空间，用于跨文件共享全局变量。<\/li>\n<\/ul>","code":"void f(void) {\n    static int count = 0;   // 只初始化一次\n    count++;\n    printf(\"%d\\n\", count); // 1, 2, 3 ...\n}","note":"高频考点：<code>static<\/code> 局部变量只初始化一次，再次进入函数保留上次的值。"},{"title":"强制类型转换与格式符","html":"<p><code>(类型)表达式<\/code> 把值转换成指定类型，只改变本次表达式的值，<b>不改变原变量<\/b>。<\/p>\n<ul>\n<li>隐式转换：混合运算时“低精度”向“高精度”提升，如 <code>int<\/code> → <code>double<\/code>。<\/li>\n<li><code>int<\/code> 相除是整数除法：<code>1 / 2<\/code> 得 0；写成 <code>1.0 / 2<\/code> 才是 0.5。<\/li>\n<li><code>double<\/code> 转 <code>int<\/code> 直接截断小数部分，不是四舍五入。<\/li>\n<li><code>printf<\/code>：<code>%5.2f<\/code> 表示总宽 5、保留 2 位小数；<code>%08.2f<\/code> 不足补 0。<\/li>\n<\/ul>","code":"int a = 7, b = 2;\nprintf(\"%d\\n\", a / b);            // 3\nprintf(\"%.1f\\n\", (double)a / b);  // 3.5\nprintf(\"%d\\n\", (int)3.9);         // 3\nprintf(\"%08.2f\\n\", 13.37);        // 00013.37","note":"把两个整数相除得到小数，必须先把其中一个转成 <code>double<\/code>。"}],"bossIcon":"🍄"},{"id":"ch3","title":"工具与机关","subtitle":"运算符与表达式","icon":"⚙️","files":"课件 04","boss":"算术石魔","intro":"算术、逻辑、位运算、优先级——工具用顺手，代码才能快准稳。","levels":[{"id":"ch3-l0","type":"practice","title":"练习 1 · 运算符基础","qids":["o10_1","o10_2","o10_3","o10_4","o10_5","o10_6","o10_7","o10_8","o10_9","o10_10"]},{"id":"ch3-l1","type":"practice","title":"练习 2 · 运算符进阶","qids":["o9_1","o9_2","o9_3","o9_4","o9_5","o9_6","o9_7","o9_8","o9_9","o9_10"]},{"id":"ch3-l2","type":"practice","title":"加餐 · 位运算与优先级","qids":["x3_1","x3_2","x3_3","x3_4","x3_5","x3_6"]},{"id":"ch3-l3","type":"boss","title":"Boss · 算术石魔","pool":["v10_1","v10_2","v10_3","v10_4","v10_5","v10_6","v10_7","v10_8","v10_9","v10_10","v9_1","v9_2","v9_3","v9_4","v9_5","v9_6","v9_7","v9_8","v9_9","v9_10"]}],"cards":[{"title":"运算符家族与优先级","html":"<p>表达式 = 运算符 + 操作数；每个表达式有<b>类型<\/b>和<b>值<\/b>两个属性。<\/p>\n<ul>\n<li><b>算术<\/b>：<code>+ - * / %<\/code>；<b>关系<\/b>：<code>&lt; &gt; &lt;= &gt;= == !=<\/code>；<b>逻辑<\/b>：<code>&amp;&amp; || !<\/code>。<\/li>\n<li><b>赋值<\/b>：<code>=<\/code> 及复合赋值 <code>+= -= *= /= %=<\/code>；<b>自增自减<\/b>：<code>++ --<\/code>。<\/li>\n<li><b>条件<\/b>：<code>? :<\/code>；<b>逗号<\/b>：<code>,<\/code>；<b>位运算<\/b>：<code>&amp; | ^ ~ &lt;&lt; &gt;&gt;<\/code>；<code>sizeof<\/code>、取址 <code>&amp;<\/code>、解引用 <code>*<\/code>。<\/li>\n<li>优先级口诀：单目 &gt; 算术 &gt; 移位 &gt; 关系 &gt; 相等 &gt; 位与/异或/或 &gt; 逻辑与/或 &gt; 条件 &gt; 赋值 &gt; 逗号；<code>&amp;&amp;<\/code> 高于 <code>||<\/code>。<\/li>\n<li>结合性：赋值和单目运算符<b>右结合<\/b>，其余大多<b>左结合<\/b>；不确定就加括号。<\/li>\n<\/ul>","note":"高频坑：<code>if (x = 3)<\/code> 是赋值不是比较；<code>a &lt; b &lt; c<\/code> 先算 <code>a &lt; b<\/code> 得 0/1 再和 c 比。"},{"title":"自增自减与复合赋值","html":"<ul>\n<li><code>++i<\/code>：先加 1 再取值；<code>i++<\/code>：先取值再加 1。<\/li>\n<li>和指针结合：<code>*p++<\/code> = 取 <code>*p<\/code> 再 p 后移；<code>(*p)++<\/code> = 把 p 指向的值加 1；<code>*++p<\/code> = p 先后移再取值。<\/li>\n<li><code>x *= 2 + 3;<\/code> 等价于 <code>x = x * (2 + 3);<\/code>——右边是<b>整个表达式<\/b>，不是 <code>x * 2 + 3<\/code>。<\/li>\n<li>整数除法向零截断：<code>-7 / 2 = -3<\/code>，<code>-7 % 2 = -1<\/code>；除数不能为 0。<\/li>\n<\/ul>","code":"int a = 5;\nint b = a++;   // b=5, a=6\nint c = ++a;   // a=7, c=7\nconst char *p = \"abc\";\nchar x = *p++; // x='a', p 指向 'b'","note":"同一表达式里对同一变量多次自增（如 <code>i++ + ++i<\/code>）是未定义行为，考试和写代码都要避开。"},{"title":"位运算：把位当开关","html":"<p>位运算符对整数的二进制位逐位操作，真值表：<\/p>\n<ul>\n<li><code>&amp;<\/code> 与：同 1 才 1；<code>|<\/code> 或：有 1 就 1；<code>^<\/code> 异或：不同为 1；<code>~<\/code> 取反：0↔1。<\/li>\n<li><code>&lt;&lt;<\/code> 左移：低位补 0，左移 k 位 = 乘 2ᵏ；<code>&gt;&gt;<\/code> 右移：正数补 0，右移 = 除以 2ᵏ。<\/li>\n<li>优先级：<code>~<\/code> &gt; <code>&lt;&lt; &gt;&gt;<\/code> &gt; <code>&amp;<\/code> &gt; <code>^<\/code> &gt; <code>|<\/code>（注意：位与的优先级低于相等运算，建议加括号）。<\/li>\n<li>常见技巧：<code>x &amp; 1<\/code> 判断奇偶；<code>x &amp; (x-1)<\/code> 清掉最低位的 1；<code>x ^= (1 &lt;&lt; k)<\/code> 翻转第 k 位；<code>x | (1 &lt;&lt; k)<\/code> 置位；<code>x &amp; ~(1 &lt;&lt; k)<\/code> 清零。<\/li>\n<\/ul>","code":"int a = 6, b = 3;\na & b    // 0110 & 0011 = 0010 = 2\na | b    // 0110 | 0011 = 0111 = 7\na ^ b    // 0110 ^ 0011 = 0101 = 5\n~5       // 补码下 = -6","note":"区分按位与 <code>&amp;<\/code> 和逻辑与 <code>&amp;&amp;<\/code>：<code>5 &amp; 3<\/code> 得 1，<code>5 &amp;&amp; 3<\/code> 得 1（但含义完全不同）。"},{"title":"短路求值与副作用","html":"<p><b>短路<\/b>：<code>a &amp;&amp; b<\/code> 中若 a 为假，b 根本不会被计算；<code>a || b<\/code> 中若 a 为真，b 不会被计算。<\/p>\n<ul>\n<li>带<b>副作用<\/b>的表达式（如 <code>++b<\/code>、赋值、函数调用）放在短路右侧，可能不会执行。<\/li>\n<li>经典例子：<code>if (a &amp;&amp; ++b)<\/code>，a 为 0 时 b 不变。<\/li>\n<li>工程上利用短路做保护：<code>if (p != NULL &amp;&amp; *p == 0)<\/code>，p 为空时不会解引用。<\/li>\n<li>不要依赖求值顺序写 <code>f(i++, i)<\/code> 这类代码。<\/li>\n<\/ul>","code":"int a = 0, b = 100;\nif (a && ++b) { }\nprintf(\"%d\\n\", b);   // b 仍是 100，++b 没执行\n\nint x = 1, y = 0;\nprintf(\"%d\\n\", x || ++y); // 1，y 仍是 0","note":"题目常考“输出 b 的值”，就是看你知不知道短路。"}],"bossIcon":"🪨"},{"id":"ch4","title":"岔路口","subtitle":"选择结构","icon":"🔀","files":"课件 05 · 07","boss":"岔路蝙蝠","intro":"if、switch、三目运算符——程序的每一个分支，都是一次选择。","levels":[{"id":"ch4-l0","type":"practice","title":"练习 · 逻辑与分支","qids":["o8_1","o8_2","o8_3","o8_4","o8_5","o8_6","o8_7","o8_8","o8_9","o8_10"]},{"id":"ch4-l1","type":"practice","title":"加餐 · 选择结构","qids":["x4_1","x4_2","x4_3","x4_4","x4_5"]},{"id":"ch4-l2","type":"boss","title":"Boss · 岔路蝙蝠","pool":["v8_1","v8_2","v8_3","v8_4","v8_5","v8_6","v8_7","v8_8","v8_9","v8_10"]}],"cards":[{"title":"布尔表达式与 if 语句","html":"<p>C 语言没有专门的布尔类型（C99 前），规则很简单：<b>0 为假，非 0 为真<\/b>；关系/逻辑表达式的值只有 0 或 1。<\/p>\n<ul>\n<li>单路：<code>if (条件) 语句;<\/code><\/li>\n<li>双路：<code>if (条件) 语句1; else 语句2;<\/code><\/li>\n<li>多路：<code>if ... else if ... else ...<\/code>，从上往下匹配，命中一个后其余不再判断。<\/li>\n<li>条件为<b>赋值表达式<\/b>时：<code>if (x = 3)<\/code> 把 3 赋给 x，值非 0 → 恒真。比较要用 <code>==<\/code>。<\/li>\n<li>悬空 else：else 总是与<b>最近的未匹配 if<\/b> 配对；用花括号写清楚。<\/li>\n<\/ul>","code":"if (a > 4)\n    if (b > 5) printf(\"A\");\n    else printf(\"B\");   // else 属于内层 if","note":"多路 if 的顺序很重要：<code>if (score &gt;= 60) ... else if (score &gt;= 80) ...<\/code> 会让 85 分被判为 pass，高分段条件要放前面。"},{"title":"switch 与三目运算符","html":"<ul>\n<li><code>switch (整型表达式) { case 常量: ... break; ... default: ... }<\/code><\/li>\n<li>switch 的表达式和 case 标签必须是<b>整型<\/b>（int/char/enum 等），不能是 float 或字符串。<\/li>\n<li>case 标签值必须互不相同；忘了写 <code>break<\/code> 会<b>穿透<\/b>执行后面的 case。<\/li>\n<li><code>default<\/code> 位置任意，所有 case 都不匹配时执行。<\/li>\n<li>三目：<code>条件 ? 表达式1 : 表达式2<\/code>，条件为真取 1 否则取 2；优先级低于关系与算术运算，常用于求最大值。<\/li>\n<\/ul>","code":"switch (a) {\ncase 1: printf(\"A\"); break;\ncase 2: printf(\"B\");       // 没有 break，会继续执行 case 3\ncase 3: printf(\"C\"); break;\ndefault: printf(\"D\");\n}\nint max = (a > b) ? a : b;","note":"switch 的 case 后必须是常量表达式，不能写变量或范围（如 <code>case a:<\/code> 不合法）。"},{"title":"比较实数与逻辑短路","html":"<ul>\n<li>浮点数在计算机中是近似存储的，<code>0.1 + 0.2 != 0.3<\/code> 可能成立，所以不要直接用 <code>==<\/code> 比较。<\/li>\n<li>判断相等：<code>fabs(a - b) &lt; 1e-9<\/code>（需 <code>&lt;math.h&gt;<\/code>）；判断大小也要留误差范围。<\/li>\n<li>短路求值让 <code>&amp;&amp;<\/code> / <code>||<\/code> 有“保护”作用，比如 <code>p &amp;&amp; *p<\/code>、<code>n != 0 &amp;&amp; a / n &gt; 1<\/code>。<\/li>\n<li>注意 <code>&amp;&amp;<\/code> 优先级高于 <code>||<\/code>：<code>a &amp;&amp; b || c<\/code> 是 <code>(a &amp;&amp; b) || c<\/code>。<\/li>\n<\/ul>","code":"#include <math.h>\nif (fabs(x - 0.1) < 1e-9) { /* x 约为 0.1 */ }\nif (p != NULL && *p == '\\0') { /* 安全 */ }","note":"课程强调：实数比较用误差范围，不要用 <code>==<\/code>。"}],"bossIcon":"🦇"},{"id":"ch5","title":"四季轮转","subtitle":"循环结构","icon":"🔁","files":"课件 06 · 07","boss":"死循环蜗牛","intro":"while、do-while、for——让重复劳动交给循环，把时间留给思考。","levels":[{"id":"ch5-l0","type":"practice","title":"练习 · 循环结构","qids":["o7_1","o7_2","o7_3","o7_4","o7_5","o7_6","o7_7","o7_8","o7_9","o7_10"]},{"id":"ch5-l1","type":"practice","title":"加餐 · 循环控制","qids":["x5_1","x5_2","x5_3","x5_4","x5_5"]},{"id":"ch5-l2","type":"boss","title":"Boss · 死循环蜗牛","pool":["v7_1","v7_2","v7_3","v7_4","v7_5","v7_6","v7_7","v7_8","v7_9","v7_10"]}],"cards":[{"title":"三种循环：while / do-while / for","html":"<ul>\n<li><code>while (条件) { 循环体 }<\/code>：先判断，条件为真才执行；可能一次都不执行。<\/li>\n<li><code>do { 循环体 } while (条件);<\/code>：先执行一次再判断，<b>至少执行一次<\/b>；末尾有分号。<\/li>\n<li><code>for (初始化; 条件; 步进) { 循环体 }<\/code>：执行顺序是 初始化 → 判断条件 → 循环体 → 步进 → 再判断……<\/li>\n<li>for 的三个表达式都可以省略：<code>for (;;)<\/code> 是死循环，等价于 <code>while (1)<\/code>；初始化/步进可以是逗号表达式。<\/li>\n<li>循环变量在 for 内声明时只在该循环内有效（C99 起）。<\/li>\n<\/ul>","code":"for (int i = 1; i <= 10; i++)\n    sum += i;\n\nint i = 11, sum = 0;\ndo { sum += i; i++; } while (i <= 10); // sum 仍加了一次 i=11","note":"do-while 的“至少执行一次”是高频考点：i=11 时 while 一次不进，do-while 会执行一次。"},{"title":"break、continue 与嵌套循环","html":"<ul>\n<li><code>break<\/code>：立即跳出<b>当前<\/b>循环或 switch，执行后面的语句。<\/li>\n<li><code>continue<\/code>：跳过本次循环剩余语句，直接进入下一次循环；在 for 中仍会执行步进表达式。<\/li>\n<li>嵌套循环：外层控制“行”，内层控制“列”；内层 break 只跳出内层。<\/li>\n<li>常见模式：累加求和、计数、求最值、素数判定、九九乘法表、矩阵打印、图形输出。<\/li>\n<li>循环三要素：初始条件、循环条件、让条件趋于结束的步进——缺了步进容易死循环。<\/li>\n<\/ul>","code":"for (int i = 1; i <= 5; i++) {\n    if (i == 3) continue;   // 跳过 3\n    printf(\"%d \", i);       // 1 2 4 5\n}\nfor (int i = 1; i <= 5; i++) {\n    if (i == 3) break;      // 到 3 就停\n    printf(\"%d \", i);       // 1 2\n}","note":"continue 在 while 循环中要特别注意：如果 i++ 写在 continue 后面，会被跳过导致死循环。"},{"title":"循环实战套路","html":"<p>把下面几个模板记熟，大部分循环题都能套：<\/p>\n<ul>\n<li><b>1 到 n 求和<\/b>：<code>for (i=1, s=0; i&lt;=n; i++) s += i;<\/code><\/li>\n<li><b>n 的阶乘<\/b>：<code>for (i=1, f=1; i&lt;=n; i++) f *= i;<\/code>（注意溢出）<\/li>\n<li><b>判断素数<\/b>：试除 2 到 <code>i*i &lt;= n<\/code>，能整除就不是素数。<\/li>\n<li><b>整数反转<\/b>：<code>r = r*10 + n%10; n /= 10;<\/code><\/li>\n<li><b>辗转相除求最大公约数<\/b>：<code>while (b) { t = a % b; a = b; b = t; }<\/code><\/li>\n<\/ul>","code":"int n = 12345, r = 0;\nwhile (n > 0) { r = r * 10 + n % 10; n /= 10; }\nprintf(\"%d\\n\", r);   // 54321","note":"循环题先手算 1～2 轮，确认边界（0、负数、1 次、n 次）再选答案。"}],"bossIcon":"🐌"},{"id":"ch6","title":"工坊与伙计","subtitle":"函数、作用域与预处理","icon":"🧩","files":"课件 08 · 09 · 10","boss":"递归藤蔓","intro":"把代码拆成函数模块，理解作用域、递归、宏和多文件编译。","levels":[{"id":"ch6-l0","type":"practice","title":"练习 · 函数与作用域","qids":["o6_1","o6_2","o6_3","o6_4","o6_5","o6_6","o6_7","o6_8","o6_9","o6_10"]},{"id":"ch6-l1","type":"practice","title":"加餐 · 递归与预处理","qids":["x6_1","x6_2","x6_3","x6_4","x6_5","x6_6"]},{"id":"ch6-l2","type":"boss","title":"Boss · 递归藤蔓","pool":["v6_1","v6_2","v6_3","v6_4","v6_5","v6_6","v6_7","v6_8","v6_9","v6_10"]}],"cards":[{"title":"函数的定义、声明与调用","html":"<ul>\n<li><b>定义<\/b>：<code>返回类型 函数名(参数列表) { 函数体 }<\/code>；<b>声明<\/b>（原型）以分号结尾，告诉编译器函数长什么样。<\/li>\n<li>调用时<b>实参<\/b>按值复制给<b>形参<\/b>；形参是函数内部的局部变量，修改形参不会影响实参。<\/li>\n<li>想修改实参，就传指针（地址）：<code>void swap(int *x, int *y)<\/code>。<\/li>\n<li>返回类型 <code>void<\/code> 表示不返回值；函数可以没有形参，写成 <code>f(void)<\/code>。<\/li>\n<li>函数声明一般放在调用之前或头文件里；定义放在 .c 文件里。<\/li>\n<\/ul>","code":"int add(int a, int b);          // 声明\nint add(int a, int b) { return a + b; } // 定义\nint main(void) { printf(\"%d\", add(2, 3)); }","note":"“值传递”是默认方式；数组作为参数时退化为指针，函数内修改会影响原数组。"},{"title":"递归：自己调用自己","html":"<p>递归函数有两个要素：<b>基准条件<\/b>（什么时候直接返回）和<b>递归式<\/b>（把问题变小后调用自己）。<\/p>\n<ul>\n<li>阶乘：<code>f(n) = n * f(n-1)<\/code>，基准 <code>f(1)=1<\/code>。<\/li>\n<li>斐波那契：<code>f(n) = f(n-1) + f(n-2)<\/code>，基准 <code>f(0)=0, f(1)=1<\/code>。<\/li>\n<li>汉诺塔：<code>hanoi(n) = 2*hanoi(n-1) + 1<\/code>，基准 <code>hanoi(1)=1<\/code>。<\/li>\n<li>递归调用会在内存里压栈，层数太深会栈溢出；朴素斐波那契会重复计算，效率低。<\/li>\n<\/ul>","code":"int fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}","note":"考试常给一个小 n 让你手算递归结果，写出递归式后从基准往上算最稳。"},{"title":"作用域、存储类与多文件","html":"<ul>\n<li><b>局部变量<\/b>：定义在函数/块内，只在该范围内可见；内层同名变量会<b>遮蔽<\/b>外层。<\/li>\n<li><b>全局变量<\/b>：定义在函数外，整个文件可见；默认初值为 0。<\/li>\n<li><code>static<\/code> 局部变量：只初始化一次，函数退出后仍保留值，但作用域不变。<\/li>\n<li><code>static<\/code> 全局变量/函数：只在本文件可见；<code>extern<\/code> 声明别的文件里定义的全局变量。<\/li>\n<li>多文件：头文件放<b>声明<\/b>，.c 文件放<b>定义<\/b>；<code>#include \"xxx.h\"<\/code> 引用自己的头文件。<\/li>\n<\/ul>","code":"int g = 10;            // 全局变量\nvoid f(void) {\n    int g = 5;         // 局部变量，遮蔽全局\n    printf(\"%d\\n\", g); // 5\n}","note":"编译能过、链接报 undefined reference，通常是函数声明了却没有定义或没参与链接。"},{"title":"预处理与宏","html":"<ul>\n<li><code>#include &lt;stdio.h&gt;<\/code> 在系统目录找头文件；<code>#include \"my.h\"<\/code> 先在当前目录找。<\/li>\n<li><code>#define MAX 100<\/code> 是<b>文本替换<\/b>：预处理阶段把代码里的 MAX 全换成 100，没有类型检查。<\/li>\n<li>带参数的宏：<code>#define SQ(x) ((x)*(x))<\/code>，参数和整体都要加括号，否则 <code>SQ(a+1)<\/code> 会出错。<\/li>\n<li>条件编译：<code>#ifdef / #ifndef / #endif<\/code>；头文件保护用 <code>#ifndef XXX_H / #define XXX_H / ... / #endif<\/code> 防止重复包含。<\/li>\n<li><code>assert(条件)<\/code> 用于调试，条件为假时程序终止。<\/li>\n<\/ul>","code":"#define MAX 100\n#define SQ(x) ((x) * (x))\nint a[MAX];\nprintf(\"%d\\n\", SQ(3 + 1));   // 16","note":"宏和 const 的区别：宏在预处理阶段做文本替换、无类型；const 是有类型的只读变量。"}],"bossIcon":"🌿"},{"id":"ch7","title":"开垦田垄","subtitle":"数组","icon":"🗺️","files":"课件 11 · 12","boss":"越界鼹鼠","intro":"一维、二维数组与经典算法：遍历、二分、排序、去重。","levels":[{"id":"ch7-l0","type":"practice","title":"练习 · 数组与二维数组","qids":["o5_1","o5_2","o5_3","o5_4","o5_5","o5_6","o5_7","o5_8","o5_9","o5_10"]},{"id":"ch7-l1","type":"practice","title":"加餐 · 数组算法","qids":["x7_1","x7_2","x7_3","x7_4","x7_5"]},{"id":"ch7-l2","type":"boss","title":"Boss · 越界鼹鼠","pool":["v5_1","v5_2","v5_3","v5_4","v5_5","v5_6","v5_7","v5_8","v5_9","v5_10"]}],"cards":[{"title":"一维数组","html":"<ul>\n<li>定义：<code>类型 数组名[常量表达式];<\/code>，如 <code>int a[5];<\/code>；下标从 0 到 4。<\/li>\n<li>初始化：<code>int a[5] = {1, 2};<\/code> 其余元素自动补 0；<code>int a[] = {1,2,3};<\/code> 长度由元素个数决定。<\/li>\n<li>数组名在多数场合表示首元素地址，<code>sizeof(a)<\/code> 是数组总字节数；<code>a = b<\/code> 不能整体赋值。<\/li>\n<li>越界访问编译器通常不报错，但结果不可预料，必须避免。<\/li>\n<li>求长度：<code>sizeof(a) / sizeof(a[0])<\/code>（只在数组定义所在作用域有效）。<\/li>\n<\/ul>","code":"int a[5] = {2, 4};      // {2, 4, 0, 0, 0}\nint n = sizeof(a) / sizeof(a[0]); // 5\na[3] = a[0] + a[1];     // 6","note":"局部数组未初始化时是垃圾值；只初始化一部分时，其余自动为 0。"},{"title":"二维数组","html":"<ul>\n<li>定义：<code>int a[3][4];<\/code> 表示 3 行 4 列，共 12 个元素。<\/li>\n<li><b>行优先<\/b>连续存储：<code>a[1][2]<\/code> 是第 1×4 + 2 = 6 个元素（从 0 数）。<\/li>\n<li>初始化：分行 <code>{{1,2},{3,4}}<\/code>，或按顺序平铺 <code>{1,2,3,4}<\/code>；<code>int a[][2] = {{1,2},{3,4}};<\/code> 可省略第一维。<\/li>\n<li>传参必须给出列数：<code>void f(int a[][4], int rows)<\/code> 或 <code>void f(int (*a)[4], int rows)<\/code>。<\/li>\n<li>访问本质：<code>a[i][j]<\/code> ≡ <code>*(*(a + i) + j)<\/code>。<\/li>\n<\/ul>","code":"int a[2][3] = {{1}, {2, 3}};\n// a[0] = {1,0,0}, a[1] = {2,3,0}\nprintf(\"%d\\n\", a[0][1] + a[1][2]); // 0 + 0 = 0","note":"二维数组传参时，形参的列数必须和实参一致，否则编译器算错地址。"},{"title":"数组算法入门","html":"<ul>\n<li><b>遍历/最值/逆序<\/b>：单层循环；交换用临时变量或双指针从两端向中间。<\/li>\n<li><b>二分查找<\/b>：要求数组<b>有序<\/b>；<code>L=0, R=n-1<\/code>，每轮取 <code>mid=(L+R)/2<\/code>，比目标大则 R=mid-1，小则 L=mid+1。<\/li>\n<li><b>冒泡排序<\/b>：相邻两两比较交换，n-1 趟，每趟把最大的“沉”到最后。<\/li>\n<li><b>选择排序<\/b>：每趟从未排序部分找最小值，与当前位置交换。<\/li>\n<li><b>原地去重<\/b>：用慢指针 m 记录不重复部分的长度，快指针扫描，不同则写入 a[m++]。<\/li>\n<\/ul>","code":"int L = 0, R = n - 1;\nwhile (L <= R) {\n    int mid = (L + R) / 2;\n    if (a[mid] == target) return mid;\n    if (a[mid] < target) L = mid + 1;\n    else R = mid - 1;\n}","note":"二分题手算时写清每轮的 L、R、mid；冒泡“n-1 趟”和“每趟比较次数递减”是常考点。"}],"bossIcon":"🐹"},{"id":"ch8","title":"地图与路标","subtitle":"指针与数组","icon":"🎯","files":"课件 13 · 14","boss":"野指针幽灵","intro":"指针是 C 的灵魂：地址、步长、指针数组与数组指针、指针传参。","levels":[{"id":"ch8-l0","type":"practice","title":"练习 1 · 指针基础","qids":["o4_1","o4_2","o4_3","o4_4","o4_5","o4_6","o4_7","o4_8","o4_9","o4_10"]},{"id":"ch8-l1","type":"practice","title":"练习 2 · 指针与数组","qids":["o3_1","o3_2","o3_3","o3_4","o3_5","o3_6","o3_7","o3_8","o3_9","o3_10"]},{"id":"ch8-l2","type":"practice","title":"加餐 · 指针辨析","qids":["x8_1","x8_2","x8_3","x8_4","x8_5","x8_6"]},{"id":"ch8-l3","type":"boss","title":"Boss · 野指针幽灵","pool":["v4_1","v4_2","v4_3","v4_4","v4_5","v4_6","v4_7","v4_8","v4_9","v4_10","v3_1","v3_2","v3_3","v3_4","v3_5","v3_6","v3_7","v3_8","v3_9","v3_10"]}],"cards":[{"title":"指针是什么","html":"<ul>\n<li>内存按<b>字节<\/b>编址，每个字节有唯一地址；指针变量就是存地址的变量。<\/li>\n<li><code>int *p = &amp;a;<\/code>：<code>&amp;<\/code> 取地址，<code>*<\/code> 解引用（取 p 指向的值）。<\/li>\n<li>指针的类型决定它指向什么类型的数据，也决定指针加 1 的步长。<\/li>\n<li><code>NULL<\/code> 是空指针常量，指针暂时不用时赋 NULL；使用前判空。<\/li>\n<li>指针未初始化或指向已释放内存都是危险操作。<\/li>\n<\/ul>","code":"int a = 10;\nint *p = &a;\nprintf(\"%d\\n\", *p);   // 10\n*p = 20;               // 通过指针修改 a\nprintf(\"%d\\n\", a);    // 20","note":"读法：<code>int *p<\/code> 读作“p 是指向 int 的指针”；<code>*p<\/code> 才是那个 int 值。"},{"title":"指针运算与数组","html":"<ul>\n<li><code>p + 1<\/code> 不是加 1 字节，而是移动 <code>sizeof(*p)<\/code> 字节（int 指针 +4，double 指针 +8）。<\/li>\n<li><code>p - q<\/code> 得到两个指针之间相差的<b>元素个数<\/b>。<\/li>\n<li>下标与指针等价：<code>a[i]<\/code> ≡ <code>*(a + i)<\/code> ≡ <code>*(i + a)<\/code>；<code>&amp;a[i]<\/code> ≡ <code>a + i<\/code>。<\/li>\n<li>数组名是首元素地址，但不是指针变量：不能 <code>a = p<\/code>；<code>sizeof(a)<\/code> 是数组大小。<\/li>\n<li>尾后指针 <code>a + n<\/code> 可以计算和比较，但不能解引用。<\/li>\n<\/ul>","code":"int a[5] = {1, 2, 3, 4, 5};\nint *p = a;          // p 指向 a[0]\nprintf(\"%d\\n\", *(p + 2));  // 3\nprintf(\"%d\\n\", p[2]);      // 3","note":"<code>sizeof(a)<\/code> 在 main 里是 20，在函数形参里（退化后）是指针大小 8——这是高频坑。"},{"title":"指针数组、数组指针与二维数组","html":"<ul>\n<li><code>int *q[4];<\/code>：<b>指针数组<\/b>，4 个元素，每个都是 <code>int *<\/code>。<\/li>\n<li><code>int (*p)[4];<\/code>：<b>数组指针<\/b>，一个指针，指向“含 4 个 int 的数组”，步长 16 字节。<\/li>\n<li><code>int **pp;<\/code>：二级指针，指向指针的指针；<code>*pp<\/code> 得到一个 <code>int *<\/code>，<code>**pp<\/code> 得到 int。<\/li>\n<li>行指针遍历二维数组：<code>int a[3][4]; int (*p)[4] = a; p[i][j]<\/code>。<\/li>\n<li>函数参数：<code>void f(int (*a)[4])<\/code> 等价于 <code>void f(int a[][4])<\/code>。<\/li>\n<\/ul>","code":"int a[3][4];\nint (*p)[4] = a;      // p 指向第一行\np[1][2] = 7;          // 等价于 a[1][2] = 7\nint *q[3] = {a[0], a[1], a[2]}; // 指针数组","note":"记法：<code>[]<\/code> 先和谁结合谁就是数组。<code>int *q[4]<\/code> 中 q 先和 [] 结合 → 数组；<code>int (*p)[4]<\/code> 中 *p 先结合 → 指针。"},{"title":"指针作参数与常见坑","html":"<ul>\n<li>指针作参数可以在函数里修改实参：<code>void swap(int *x, int *y)<\/code>。<\/li>\n<li>函数内 <code>p++<\/code> 只改变局部形参副本，不会改变调用者的指针；要改指针本身传 <code>int **<\/code>。<\/li>\n<li>数组形参退化为指针：<code>void f(int a[])<\/code> 等价于 <code>void f(int *a)<\/code>，函数内 <code>sizeof(a)<\/code> 不是数组大小。<\/li>\n<li>常量指针辨析：<code>const char *p<\/code> 不能改 <code>*p<\/code>；<code>char *const p<\/code> 不能改 p；<code>const char *const p<\/code> 都不能改。<\/li>\n<li><code>int *p[3]<\/code> 与 <code>int (*p)[3]<\/code> 的步长和用法完全不同。<\/li>\n<\/ul>","code":"void swap(int *x, int *y) {\n    int t = *x; *x = *y; *y = t;\n}\nint a = 3, b = 4;\nswap(&a, &b);   // a=4, b=3","note":"区分 <code>*p++<\/code>（先取值再移动指针）、<code>(*p)++<\/code>（值加 1）、<code>*++p<\/code>（先移动再取值）。"}],"bossIcon":"👻"},{"id":"ch9","title":"写信与招牌","subtitle":"字符串与字符指针","icon":"✍️","files":"课件 15 · 16 · 17 · 18","boss":"字符串乌鸦","intro":"字符数组、字符串函数、const 指针与 ctype——和文本打交道的基本功。","levels":[{"id":"ch9-l0","type":"practice","title":"练习 1 · 字符串函数","qids":["o2_1","o2_2","o2_3","o2_4","o2_5","o2_6","o2_7","o2_8","o2_9","o2_10"]},{"id":"ch9-l1","type":"practice","title":"练习 2 · 字符指针与 ctype","qids":["o1_1","o1_2","o1_3","o1_4","o1_5","o1_6","o1_7","o1_8"]},{"id":"ch9-l2","type":"practice","title":"加餐 · 字符串细节","qids":["x9_1","x9_2","x9_3","x9_4","x9_5","x9_6","x9_7"]},{"id":"ch9-l3","type":"boss","title":"Boss · 字符串乌鸦","pool":["v2_1","v2_2","v2_3","v2_4","v2_5","v2_6","v2_7","v2_8","v2_9","v2_10","v1_1","v1_2","v1_3","v1_4","v1_5","v1_6","v1_7","v1_8"]}],"cards":[{"title":"字符与转义序列","html":"<ul>\n<li><code>char<\/code> 占 1 字节，按 ASCII 编码存字符：<code>'A'<\/code> = 65，<code>'a'<\/code> = 97，<code>'0'<\/code> = 48。<\/li>\n<li>转义：<code>\\n<\/code> 换行、<code>\\t<\/code> 制表、<code>\\\\<\/code> 反斜杠、<code>\\'<\/code> 单引号、<code>\\\"<\/code> 双引号、<code>\\0<\/code> 空字符、<code>\\x41<\/code> 十六进制、<code>\\101<\/code> 八进制。<\/li>\n<li>字符常量 <code>'A'<\/code> 是 int 型值 65；字符串 <code>\"A\"<\/code> 是 2 字节（'A' + '\\0'）。<\/li>\n<li><code>&lt;ctype.h&gt;<\/code>：<code>isalpha<\/code> 字母、<code>isdigit<\/code> 数字、<code>isalnum<\/code> 字母或数字、<code>isspace<\/code> 空白、<code>isupper/islower<\/code>、<code>toupper/tolower<\/code>。<\/li>\n<\/ul>","code":"char c = 'A';\nprintf(\"%d %c\\n\", c, c);        // 65 A\nprintf(\"%d\\n\", isalpha('5'));   // 0\nprintf(\"%d\\n\", isspace('\\t')); // 非 0","note":"<code>isalnum<\/code> 不认下划线 <code>_<\/code>；<code>isspace<\/code> 认空格、<code>\\t<\/code>、<code>\\n<\/code> 等。"},{"title":"字符串与字符数组","html":"<ul>\n<li>C 字符串是以 <code>'\\0'<\/code> 结尾的字符序列；<code>char s[] = \"abc\";<\/code> 占 4 字节。<\/li>\n<li>字符数组 vs 字符串：<code>char a[3] = {'H','i','!'};<\/code> 没有终止符，不能当字符串用。<\/li>\n<li><code>scanf(\"%s\", s)<\/code> 遇空白停止；要读含空格的一行用 <code>fgets<\/code> 或 <code>gets<\/code>（gets 危险，不推荐）。<\/li>\n<li><code>puts<\/code> 输出后自动换行；<code>printf(\"%s\")<\/code> 不自动换行。<\/li>\n<li><code>strlen<\/code> 不含 <code>'\\0'<\/code>；<code>sizeof<\/code> 包含全部字节。<\/li>\n<\/ul>","code":"char s[10] = \"ab\\0cd\";\nprintf(\"%d %d\\n\", (int)sizeof(s), (int)strlen(s)); // 10 2\nchar a[10], b[10];\nscanf(\"%9s%9s\", a, b);   // 读入两个单词","note":"高频坑：<code>sizeof(s)<\/code> 看数组容量，<code>strlen(s)<\/code> 数到第一个 <code>'\\0'<\/code> 为止。"},{"title":"字符串函数与指针实现","html":"<p>常用 <code>&lt;string.h&gt;<\/code> 函数（都要包含头文件）：<\/p>\n<ul>\n<li><code>strlen(s)<\/code>：长度（不含 '\\0'）。<\/li>\n<li><code>strcpy(dst, src)<\/code>：复制，dst 要足够大；<code>strncpy(dst, src, n)<\/code>：最多复制 n 个字符，源不够长时补 '\\0'，但源长度 ≥ n 时<b>不保证<\/b>结尾有 '\\0'。<\/li>\n<li><code>strcat(dst, src)<\/code>：把 src 拼到 dst 末尾，dst 要能容纳总长度。<\/li>\n<li><code>strcmp(a, b)<\/code>：按字典序比较，a&lt;b 返回负，相等返回 0，a&gt;b 返回正；<code>strncmp<\/code> 比较前 n 个。<\/li>\n<li><code>strchr(s, c)<\/code> 找字符首次出现；<code>strstr(s, sub)<\/code> 找子串首次出现；返回指针或 NULL。<\/li>\n<li><code>atoi<\/code> / <code>atof<\/code>（&lt;stdlib.h&gt;）：字符串转 int / double，遇到非数字停止。<\/li>\n<\/ul>","code":"char s[10] = \"ab\";\nstrcat(s, \"XYZ\");      // s = \"abXYZ\"，共 6 字节\nchar *p = strchr(s, 'Y');  // p 指向 'Y'\nint x = atoi(\"ID204\" + 2); // 204","note":"用指针实现 strlen：<code>const char *p = s; while (*p) p++; return p - s;<\/code>"},{"title":"const 指针与字符串字面量","html":"<ul>\n<li><code>const char *p<\/code>：p 指向的内容不可通过 p 修改，但 p 可以改指向别的字符串。<\/li>\n<li><code>char *const p<\/code>：p 本身不能改指向，但可以通过 p 改内容。<\/li>\n<li><code>const char *const p<\/code>：两者都只读。<\/li>\n<li>字符串字面量放在只读区，不能通过指针修改（<code>\"abc\"[0] = 'x'<\/code> 是未定义行为）。<\/li>\n<li>指针数组存多个字符串：<code>const char *names[] = {\"red\", \"green\", \"blue\"};<\/code> 字符串长度可以不同。<\/li>\n<li>函数参数写成 <code>const char *s<\/code> 表示函数不修改传入的字符串。<\/li>\n<\/ul>","code":"const char *p = \"east\";\np = \"west\";          // 合法：p 改指向\n// *p = 'W';         // 非法：内容只读\nchar s[] = \"maze\";\nconst char *const q = s;\ns[1] = 'i';          // 合法：s 是普通数组\nprintf(\"%c\\n\", *(q + 1)); // i","note":"判断口诀：<code>const<\/code> 在 <code>*<\/code> 左边限制“内容”，在 <code>*<\/code> 右边限制“指针本身”。"}],"bossIcon":"🐦"},{"id":"ch10","title":"谷仓与巨龙","subtitle":"结构体、链表与综合","icon":"🏰","files":"课件 19 · 20 · 21 · 22","boss":"链表巨龙","intro":"结构体、typedef、位域、共用体、枚举、动态内存、链表、函数指针——期末 Boss 就在眼前。","levels":[{"id":"ch10-l0","type":"practice","title":"练习 · 结构体与综合","qids":["o1_9","o1_10","x10_1","x10_2","x10_3","x10_4","x10_5","x10_6"]},{"id":"ch10-l1","type":"boss","title":"Boss · 链表巨龙","pool":["v1_9","v1_10","x10_7","x10_8","x10_9","x10_10","x10_11","x10_12"]}],"cards":[{"title":"结构体","html":"<ul>\n<li>定义：<code>struct Student { char name[20]; int age; double score; };<\/code>——这是定义了一个新类型。<\/li>\n<li>定义变量：<code>struct Student s;<\/code>；初始化：<code>struct Student s = {\"Tom\", 18, 90.5};<\/code>（未给出的成员自动为 0）。<\/li>\n<li>访问成员：普通变量用 <code>s.age<\/code>，结构体指针用 <code>p-&gt;age<\/code>（等价于 <code>(*p).age<\/code>）。<\/li>\n<li>结构体赋值是整体拷贝（值语义）：<code>s2 = s1;<\/code> 之后互不影响。<\/li>\n<li>结构体可嵌套；作为函数参数建议传指针（避免拷贝大结构体）；作为返回值可以返回整个结构体。<\/li>\n<li><code>typedef struct { ... } Student;<\/code> 起别名，之后可直接写 <code>Student s;<\/code>。<\/li>\n<\/ul>","code":"struct Point { int x, y; };\nstruct Point a = {2, 5};\nstruct Point b = a;      // 拷贝\na.x = 9;\nprintf(\"%d %d\\n\", a.x, b.x); // 9 2","note":"结构体成员用 <code>.<\/code> 访问；结构体指针用 <code>-&gt;<\/code>，用错是常见编译错误。"},{"title":"内存布局、位域、共用体与枚举","html":"<ul>\n<li>结构体成员按声明顺序连续存放，但为了对齐可能插入<b>填充字节<\/b>，所以 <code>sizeof(struct)<\/code> 常大于成员大小之和；<code>#pragma pack(1)<\/code> 可取消对齐（会降低访问效率）。<\/li>\n<li><b>位域<\/b>：<code>struct { unsigned a : 3; unsigned b : 5; };<\/code> 按位分配空间，适合协议/标志位；位域不能取地址。<\/li>\n<li><b>共用体 union<\/b>：所有成员共享同一块内存，大小等于最大成员；同一时刻只能安全使用一个成员。<\/li>\n<li><b>枚举 enum<\/b>：<code>enum Color { RED, GREEN = 5, BLUE };<\/code> 默认从 0 开始依次加 1，所以 BLUE = 6。<\/li>\n<\/ul>","code":"struct Bits { unsigned a : 3; unsigned b : 5; };\nunion Data { int i; char c[4]; };  // 大小 4\nenum Color { RED, GREEN = 5, BLUE }; // 0, 5, 6","note":"共用体是“同一块内存的不同解释方式”，和结构体的“各占各的”完全相反。"},{"title":"动态内存与链表","html":"<ul>\n<li><code>malloc(n)<\/code> 在堆上分配 n 字节，返回 <code>void *<\/code>，失败返回 NULL；用完必须 <code>free<\/code>。<\/li>\n<li><code>int *p = (int *)malloc(n * sizeof(int));<\/code> 之后判空；<code>free(p); p = NULL;<\/code>。<\/li>\n<li>链表节点是<b>自引用结构体<\/b>：<code>struct Node { int data; struct Node *next; };<\/code>，注意 next 是指针类型。<\/li>\n<li>基本操作：创建节点、头插/尾插、遍历、删除、释放；插入/删除要保存前驱或修改前驱的 next。<\/li>\n<li>栈（Stack）可以用数组或链表实现；括号匹配问题用栈解决。<\/li>\n<\/ul>","code":"struct Node { int data; struct Node *next; };\nstruct Node *head = NULL;\nstruct Node *p = (struct Node *)malloc(sizeof(struct Node));\np->data = 7; p->next = head; head = p;","note":"常见错误：free 之后继续使用指针（悬空指针）；忘记 free 造成内存泄漏。"},{"title":"函数指针与 qsort","html":"<ul>\n<li>函数名就是函数的入口地址；函数指针：<code>int (*fp)(int, int);<\/code>。<\/li>\n<li>赋值后调用：<code>fp = add; fp(2, 3);<\/code> 或 <code>(*fp)(2, 3);<\/code>。<\/li>\n<li><code>qsort(base, n, width, cmp)<\/code> 在 <code>&lt;stdlib.h&gt;<\/code> 中，<code>cmp<\/code> 是比较函数指针：<\/li>\n<li>回调函数让排序/查找等算法可以复用，是 C 里模拟“多态”的方式。<\/li>\n<\/ul>","code":"int cmp(const void *a, const void *b) {\n    return *(int *)a - *(int *)b;\n}\nint a[5] = {3, 1, 4, 1, 5};\nqsort(a, 5, sizeof(int), cmp);","note":"读法：<code>int (*cmp)(const void*, const void*)<\/code> 是“指向函数的指针”，<code>int *cmp(...)<\/code> 才是“返回指针的函数”。"}],"bossIcon":"🐉"}],"questions":{"o1_1":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nconst char *p = \"T_4!z\";\nint n = 0;\nwhile (*p) {\n    if (!isalnum(*p)) n++;\n    p++;\n}\n```\nn 的值是多少？","options":{"A":"1","B":"2","C":"3","D":"5"},"answer":"B","explain":"`\"T_4!z\"` 逐字符判断 `isalnum`（字母或数字）。T（字母）、`_`（既不是字母也不是数字）、4（数字）、`!`（不是）、z（字母），遇 `\\0` 停止，非字母数字共 2 个（`_` 和 `!`）。**坑**：`_` 属于 `ispunct`，不是 `isalnum`。","tag":"原题","g":1},"o1_2":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nconst char *p = \"east\";\np = \"west\";\n```\n执行后用 `%s` 输出 p 会得到什么？","options":{"A":"不能编译，p 不能改变指向","B":"east","C":"eastwest","D":"west"},"answer":"D","explain":"`const char *p` 里 `const` 限定的是 `*p`（不能通过 p 改字符），指针变量 p 本身可以改指向。`p = \"west\"` 合法，`%s` 输出 `west`。**坑**：误以为 p 不能变 → 选 A。","tag":"原题","g":1},"o1_3":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nchar s[] = \"maze\";\nconst char *const p = s;\ns[1] = 'i';\n```\n执行后读取 `*(p + 1)` 会得到什么？","options":{"A":"i","B":"a","C":"编译失败，s 不能改动","D":"编译失败，p 不能初始化"},"answer":"A","explain":"`const char *const p = s;` 指针和所指内容都只读，但 s 本身是普通数组，`s[1] = 'i'` 通过 s 写入完全合法；s 变成 `\"mize\"`，`*(p + 1)` 读出的就是 `'i'`。**坑**：把 const 当成给 s 本身加了只读属性 → 选 C。","tag":"原题","g":1},"o1_4":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nconst char *p = \"cloud\";\nchar x = *p++;\nchar y = *++p;\n```\nx 和 y 依次是什么？","options":{"A":"c l","B":"l o","C":"c o","D":"l u"},"answer":"C","explain":"`char x = *p++;` 后缀自增：先取 `*p` 得 `'c'`，再让 p 移到 `'l'`；`char y = *++p;` 前缀自增：先移动 p 到 `'o'`，再取值得 `'o'`。所以是 `c`、`o`。","tag":"原题","g":1},"o1_5":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nconst char *s = \"plane\";\nconst char *l = s, *r = s + 4;\nwhile (l < r) {\n    l++;\n    r--;\n}\n```\n循环结束时，`*l` 与 `*r` 分别是什么字符？","options":{"A":"p e","B":"l n","C":"n l","D":"a a"},"answer":"D","explain":"`\"plane\"` 下标 0～4，l 从 0、r 从 4 出发，每轮 `l++`、`r--`。走到 l=2、r=2 时 `l < r` 为假，停止，两个指针都指向 `'a'`。**坑**：以为循环会把串反转——它只是让两端向中间靠拢。","tag":"原题","g":1},"o1_6":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nconst char *p = \"a b\\tc\\n\";\nint n = 0;\nwhile (*p) {\n    if (isspace(*p)) n++;\n    p++;\n}\n```\n执行后 n 是多少？","options":{"A":"1","B":"3","C":"2","D":"4"},"answer":"B","explain":"`isspace` 认空白字符：空格、`\\t`、`\\n` 都是，共 3 个。`'a'`、`'b'`、`'c'` 不算。`while (*p)` 遇 `\\0` 停止，不把 `\\0` 计入。","tag":"原题","g":1},"o1_7":{"stem":"以下代码在 main 中执行，已包含所需标准头文件及 stdlib.h。\n```c\nconst char *p = \"ID204\";\nint x = atoi(p + 2);\n```\natoi 将传入的十进制数字串转换为整数，x 的值是多少？","options":{"A":"0","B":"4","C":"204","D":"2"},"answer":"C","explain":"`p + 2` 指向 `'2'`，`atoi` 从那里开始解析连续数字 `\"204\"`，得 204。`atoi` 遇到非数字字符就停，不做错误检查。","tag":"原题","g":1},"o1_8":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nconst char *p = \"AB12CD34\";\nint n = 0;\nfor (int i = 0; i < 4; i++) {\n    if (isalpha(*p)) n++;\n    p += 2;\n}\n```\n每轮检查一组两个字符中的首字符。循环结束时 n 是多少？","options":{"A":"2","B":"4","C":"6","D":"8"},"answer":"A","explain":"每轮先看 `*p` 再把 p 加 2，所以检查的是下标 0、2、4、6 上的字符：A、`1`、C、`3`。其中字母有 A、C 两个，n = 2。","tag":"原题","g":1},"o1_9":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nstruct Book { char code[8]; int pages; };\nstruct Book b = {\"C7\", 96};\n```\n哪个表达式能直接取得 b 的页数？","options":{"A":"pages","B":"Book.pages","C":"b[pages]","D":"b.pages"},"answer":"D","explain":"结构体成员用 `.` 访问：`b.pages`。A 缺对象名；B 用类型名加成员名不合法；C 把数组下标用在结构体上，不合法。","tag":"原题","g":1},"o1_10":{"stem":"以下代码在 main 中执行，已包含所需标准头文件。\n```c\nstruct Point { int x, y; };\nstruct Point a = {2, 5};\nstruct Point b = a;\na.x = 9;\nb.y = 3;\n```\na.x 和 b.x 依次是多少？","options":{"A":"9 9","B":"9 2","C":"2 9","D":"2 2"},"answer":"B","explain":"`struct Point b = a;` 是结构体整体拷贝（值语义），b 得到 a 当时的一份副本；之后改 `a.x = 9` 只改 a，`b.y = 3` 只改 b。a.x = 9、b.x = 2。**坑**：以为 b 和 a 共享同一块数据。","tag":"原题","g":1},"o2_1":{"stem":"下面哪项定义把变量 c 定义为字符，并用字符常量正确初始化？","options":{"A":"`char c = \"A\";`","B":"`char c = 'A';`","C":"`char c[2] = 'A';`","D":"`char *c = 'A';`"},"answer":"B","explain":"字符常量用单引号：`char c = 'A';`。A 用双引号是字符串字面量，类型不匹配；C 用字符串初始化数组却没写花括号/长度不匹配；D 把字符常量当指针来初始化，不合法。","tag":"原题","g":2},"o2_2":{"stem":"在 ASCII 环境中，下面的 printf 会依次输出哪些可见字符（不考虑行末换行）？\n```c\nprintf(\"%c%c%c\\n\", 'A', '\\x41', '\\101');\n```","options":{"A":"A4165","B":"ABC","C":"A41A","D":"AAA"},"answer":"D","explain":"`'A'` 是 `A`；`'\\x41'` 十六进制 0x41 = 65 = `A`；`'\\101'` 八进制 101 = 65 = `A`。三个 `%c` 都输出 `A`，即 `AAA`。","tag":"原题","g":2},"o2_3":{"stem":"下面哪个数组不能作为合法的 C 字符串直接交给 printf 的 `%s` 输出？","options":{"A":"`char a[3] = {'H', 'i', '!'};`","B":"`char b[4] = {'H', 'i', '!', '\\0'};`","C":"`char c[] = \"Hi!\";`","D":"`char d[4] = \"Hi!\";`"},"answer":"A","explain":"`a[3] = {'H', 'i', '!'}` 末尾没有 `'\\0'`，`%s` 会越过数组继续读，不是合法 C 字符串。b 显式补了 `'\\0'`，c 由字符串字面量初始化会自动补 `'\\0'`，d 同理。","tag":"原题","g":2},"o2_4":{"stem":"包含正确头文件后，下面程序片段输出什么？\n```c\nchar s[10] = \"ab\\0cd\";\nprintf(\"%d %d\\n\", (int)sizeof(s), (int)strlen(s));\n```","options":{"A":"5 5","B":"10 5","C":"10 2","D":"6 2"},"answer":"C","explain":"`sizeof(s)` 是数组总字节数 = 10；`strlen(s)` 从开头数到第一个 `'\\0'` 为止，`\"ab\\0cd\"` 的 `\\0` 在下标 2，长度为 2。**坑**：`sizeof` 是编译期常量、不运行；`strlen` 遇第一个 `\\0` 就停。","tag":"原题","g":2},"o2_5":{"stem":"下面代码的输入为一行 `red blue`，两个字符串分别是什么？\n```c\nchar a[10], b[10];\nscanf(\"%9s%9s\", a, b);\n```","options":{"A":"a 是 red blue，b 为空串","B":"a 是 red，b 是 blue","C":"a 是 red，b 未被写入","D":"a 是 red blue，b 也是 red blue"},"answer":"B","explain":"`%9s` 读一个不含空白的字符串，宽度 9 防止溢出。输入 `red blue` 时第一个 `%9s` 读 `red` 给 a，第二个读 `blue` 给 b，中间空白被自动跳过。","tag":"原题","g":2},"o2_6":{"stem":"下列代码的输出是什么？（用换行区分选项）\n```c\nputs(\"Hi\");\nprintf(\"End\");\n```","options":{"A":"HiEnd","B":"Hi End","C":"Hi 后没有任何字符","D":"第一行是 Hi，第二行是 End"},"answer":"D","explain":"`puts(\"Hi\")` 输出 `Hi` 后**自动加换行**；`printf(\"End\")` 不带换行。整体是两行：第一行 `Hi`，第二行 `End`。**坑**：忽略 `puts` 的换行 → 选 A。","tag":"原题","g":2},"o2_7":{"stem":"执行 `strcpy(s, \"ab\"); strcat(s, \"XYZ\");` 时，要使字符数组 s 刚好容纳结果，至少需要多少个 char 元素？","options":{"A":"6","B":"5","C":"4","D":"3"},"answer":"A","explain":"结果串是 `\"abXYZ\"`，5 个字符，加结尾 `'\\0'` 共 6 个字节。`strcpy` 写入 `\"ab\\0\"`（3 字节），`strcat` 再追加 `\"XYZ\\0\"`（4 字节），所以 s 至少要有 6 个 char。**坑**：漏算 `'\\0'` → 选 B。","tag":"原题","g":2},"o2_8":{"stem":"下面哪一项描述正确？\n```c\nchar s[4] = {'?', '?', '?', '?'};\nstrncpy(s, \"ABCDE\", 3);\n```","options":{"A":"s 必定是合法字符串 ABC","B":"s[3] 自动变为 `'\\0'`","C":"前 3 个元素变为 A、B、C，s[3] 仍为 `'?'`，还不能直接用 `%s` 输出","D":"strncpy 会把 ABCDE 全部写入 s"},"answer":"C","explain":"`strncpy(s, \"ABCDE\", 3)` 最多拷贝 3 个字符：s[0]～s[2] 变成 `A`、`B`、`C`。源串长度 ≥ n 时 strncpy **不会补 `'\\0'`**，s[3] 仍是原来的 `'?'`，所以此时 s 不是合法字符串，不能直接 `%s`。A、B、D 都错。","tag":"原题","g":2},"o2_9":{"stem":"在 ASCII 环境中，表达式 `strcmp(\"cat\", \"car\")` 的结果应如何判断？","options":{"A":"一定等于 1","B":"大于 0，但不保证恰好等于 1","C":"等于 0","D":"小于 0"},"answer":"B","explain":"逐个字符比较：c 与 c 相同、a 与 a 相同，到第 3 个 `'t'`(116) 与 `'r'`(114) 不同，返回正值（通常是差值 2）。标准只保证符号（正/零/负），不保证恰好等于 1。","tag":"原题","g":2},"o2_10":{"stem":"下面程序片段输出什么？\n```c\nchar s[] = \"level\";\nchar *p = strchr(s, 'e');\nprintf(\"%d %s\\n\", (int)(p - s), p);\n```","options":{"A":"2 evel","B":"3 el","C":"1 level","D":"1 evel"},"answer":"D","explain":"`strchr(s, 'e')` 返回首次出现 `'e'` 的位置，在 `\"level\"` 中下标是 1。`p - s = 1`；`%s` 从 p 开始输出得 `\"evel\"`。","tag":"原题","g":2},"o3_1":{"stem":"关于下面两个声明，哪项解释正确？\n```c\nint (*p)[4];\nint *q[4];\n```","options":{"A":"p 和 q 都是含 4 个元素的指针数组","B":"p 指向含 4 个 int 的数组；q 是含 4 个 int 指针的数组","C":"p 是指针数组；q 指向含 4 个 int 的数组","D":"p 和 q 都是普通的 int 指针"},"answer":"B","explain":"`int (*p)[4];` 括号先结合，p 是指针，指向「含 4 个 int 的数组」；`int *q[4];` 方括号优先，q 是「含 4 个 int 指针的数组」。判断诀窍：看括号位置，`[]` 比 `*` 优先结合。","tag":"原题","g":3},"o3_2":{"stem":"已知 `int a[3][4]; int (*p)[4] = a;`，表达式 `p + 1` 指向哪个对象？其指针类型是？","options":{"A":"第 1 行数组 a[0]，类型为 `int (*)[4]`","B":"第 1 行第 2 个元素 a[0][1]，类型为 `int *`","C":"整个数组 a 的末尾之后的位置，类型为 `int (*)[4]`","D":"第 2 行数组 a[1]，类型为 `int (*)[4]`"},"answer":"D","explain":"二维数组名 `a` 作为右值退化为指向首行的行指针（类型 `int (*)[4]`）。`p + 1` 跨过一整行，指向 `a[1]`，类型仍是 `int (*)[4]`。**坑**：以为是移到 `a[0][1]` 或 `int *`。","tag":"原题","g":3},"o3_3":{"stem":"以下语句输出什么？\n```c\nint a[] = {10, 20, 30};\nint *p[] = {a+2, a, a+1};\n*p[1] += 5;\nprintf(\"%d %d\\n\", *p[0], a[0]);\n```","options":{"A":"30 15","B":"15 10","C":"30 10","D":"15 15"},"answer":"A","explain":"`p[1]` 是 `a`（即 `a + 0`），所以 `*p[1] += 5` 改的是 `a[0]`，从 10 变 15；`*p[0]` 是 `a[2]` = 30。输出 `30 15`。**坑**：把 `*p[1]` 看成 `a[1]` 的值。","tag":"原题","g":3},"o3_4":{"stem":"假设 `sizeof(int)` 为 4，`sizeof(int *)` 为 8。执行声明 `int a[5]; int *p = a;` 后，`sizeof(a)` 和 `sizeof(p)` 分别是多少？","options":{"A":"8 和 8","B":"20 和 20","C":"20 和 8","D":"4 和 8"},"answer":"C","explain":"`sizeof(a)`：a 是 5 个 int 的数组，5 × 4 = 20；`sizeof(p)`：p 是指针，64 位下 8。数组名在 sizeof 里**不退化**。","tag":"原题","g":3},"o3_5":{"stem":"执行下面的声明后，表达式 `q - p` 的值是多少？\n```c\nint a[6] = {2, 4, 6, 8, 10, 12};\nint *p = a + 1;\nint *q = a + 5;\n```","options":{"A":"16","B":"4","C":"5","D":"不能对同一数组内的指针做减法"},"answer":"B","explain":"同一数组内的指针相减得到**元素个数**：(a+5) − (a+1) = 4，不是字节数 16。指针相减只对同一数组（或尾后一位）有定义。","tag":"原题","g":3},"o3_6":{"stem":"下面程序片段输出什么？\n```c\nvoid change(int *p) {\n    *p = 8;\n    p++;\n    *p = 9;\n}\n\n/* main 中的语句 */\nint a[3] = {1, 2, 3};\nint *q = a;\nchange(q);\nprintf(\"%d %d %d\\n\", a[0], a[1], *q);\n```","options":{"A":"8 9 9","B":"1 2 1","C":"8 2 8","D":"8 9 8"},"answer":"D","explain":"形参 `int *p` 是按值传的指针副本。`*p = 8` 改 a[0]；`p++` 只移动副本；`*p = 9` 改 a[1]。main 里的 q 仍指向 a[0]，所以 `a[0] a[1] *q` = 8 9 8。","tag":"原题","g":3},"o3_7":{"stem":"下面语句输出什么？\n```c\nint a[] = {3, 6, 9};\nint *p = a;\nint **pp = &p;\n*pp = a + 2;\nprintf(\"%d %d\\n\", *p, a[0]);\n```\n（原题附示意图 `image.png`，未随文本提供，但代码本身即可推出答案。）","options":{"A":"9 3","B":"3 3","C":"9 9","D":"3 9"},"answer":"A","explain":"`int **pp = &p;`，`*pp` 就是 p 本身。`*pp = a + 2;` 相当于 `p = a + 2`，p 改指向 9；`a[0]` 没被碰，仍是 3。输出 `9 3`。","tag":"原题","g":3},"o3_8":{"stem":"已定义 `int a[3][4];`。下列哪项函数声明可用于通过 `process(a, 3)` 逐行访问该数组，无须强制类型转换？","options":{"A":"`void process(int **p, int rows);`","B":"`void process(int *p[4], int rows);`","C":"`void process(int (*p)[4], int rows);`","D":"`void process(int (*p)[3], int rows);`"},"answer":"C","explain":"`int a[3][4]` 作为实参传递时，形参要写成行指针 `int (*p)[4]`。`int **p` 无法匹配、`int *p[4]` 是数组、`int (*p)[3]` 行宽不对，都接不住 `a`。","tag":"原题","g":3},"o3_9":{"stem":"设 `int a[4] = {1, 2, 3, 4}; int *end = a + 4;`，下面哪项操作不合法？","options":{"A":"计算 `end - a`","B":"读取 `*end`","C":"比较 `end == a + 4`","D":"通过 `*(end - 1)` 读取最后一个元素"},"answer":"B","explain":"`end = a + 4` 是尾后指针：可以和 `a` 相减（得 4）、可以比较（`end == a + 4`）、可以 `*(end - 1)` 取末元素；但 `*end` 解引用越界，是未定义行为。","tag":"原题","g":3},"o3_10":{"stem":"对于升序排序，下列哪项正确描述了两种算法的一趟操作？","options":{"A":"选择排序和冒泡排序每趟都只交换一次","B":"选择排序只比较相邻元素，冒泡排序先找最小值","C":"冒泡排序每趟都必须发生交换","D":"选择排序从未排序部分选出最小值放到其开头；冒泡排序通过从左到右的相邻比较交换，把该部分的最大值移到末尾"},"answer":"D","explain":"选择排序：每趟扫描未排序区间找最小值，放到区间开头（每趟至多交换一次，也可能不交换）；冒泡排序：相邻比较交换，每趟把未排序部分的最大值「冒」到末尾。A 错在「都只交换一次」；B 两种算法的描述对调了；C 错在「必须」交换。","tag":"原题","g":3},"o4_1":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a = 10;\nint *p = &a;\n*p = *p + 5;\nprintf(\"%d\", a);\n```","options":{"A":"15","B":"10","C":"5","D":"20"},"answer":"A","explain":"`p` 指向 a，`*p` 就是 a，`*p = *p + 5` 即 `a = a + 5`，输出 15。","tag":"原题","g":4},"o4_2":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nvoid add_one(int *p, int n) {\n    for (int i = 0; i < n; ++i)\n        p[i] += 1;\n}\nint main(void) {\n    int a[3] = {1, 2, 3};\n    add_one(a, 3);\n    printf(\"%d\", a[2]);\n    return 0;\n}\n```","options":{"A":"2","B":"3","C":"4","D":"5"},"answer":"C","explain":"数组名传给形参后，`p[i]` 等价 `*(p + i)`，即 `a[i]`。`add_one(a, 3)` 把每个元素加 1，a[2] 从 3 变 4。","tag":"原题","g":4},"o4_3":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nint (*p)[3] = a;\nprintf(\"%d\", *(*(p + 1) + 2));\n```","options":{"A":"3","B":"4","C":"5","D":"6"},"answer":"D","explain":"`p` 是行指针，`*(p + 1)` 是 `a[1]` 这一行（退化为指向 a[1][0] 的指针），再 `+ 2` 取 `a[1][2]` = 6。等价写法 `*(*(p + 1) + 2)` 即 `p[1][2]`。","tag":"原题","g":4},"o4_4":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a[8] = {0};\nint *p = &a[1];\nint *q = &a[6];\nprintf(\"%d\", q - p);\n```","options":{"A":"5","B":"4","C":"6","D":"7"},"answer":"A","explain":"`&a[1]` 与 `&a[6]` 相减：6 − 1 = 5，是元素个数。","tag":"原题","g":4},"o4_5":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a[5] = {1, 2, 3, 4, 5};\nint sum = 0;\nfor (int *p = a; p < a + 5; ++p)\n    sum += *p;\nprintf(\"%d\", sum);\n```","options":{"A":"10","B":"20","C":"15","D":"25"},"answer":"C","explain":"短路条件 `p < a + 5` 遍历全部元素，累加 1+2+3+4+5 = 15。","tag":"原题","g":4},"o4_6":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nvoid swap(int *x, int *y) {\n    int t = *x;\n    *x = *y;\n    *y = t;\n}\nint main(void) {\n    int a = 3, b = 7;\n    swap(&a, &b);\n    printf(\"%d %d\", a, b);\n    return 0;\n}\n```","options":{"A":"3 7","B":"3 3","C":"7 7","D":"7 3"},"answer":"D","explain":"`swap(&a, &b)` 传地址，函数内通过 `*x`、`*y` 真交换，输出 `7 3`。若写成 `swap(a, b)` 传值则不会交换。","tag":"原题","g":4},"o4_7":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a[6] = {1, 3, 5, 7, 9, 11};\nint L = -1, R = 6, target = 6;\nwhile (L + 1 < R) {\n    int mid = (L + R) >> 1;\n    if (a[mid] < target) L = mid;\n    else R = mid;\n}\nprintf(\"%d\", R);\n```","options":{"A":"3","B":"2","C":"4","D":"6"},"answer":"A","explain":"这是「找第一个 ≥ target 的位置」的半开区间二分：L = -1、R = 6，target = 6。\n- mid = (5) >> 1 = 2，a[2] = 5 < 6 → L = 2；\n- mid = (8) >> 1 = 4，a[4] = 9 ≥ 6 → R = 4；\n- mid = (6) >> 1 = 3，a[3] = 7 ≥ 6 → R = 3；\n- 此时 L+1 = 3 不满足 `< R`，停，R = 3。答案 3。","tag":"原题","g":4},"o4_8":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a[9] = {1, 1, 2, 3, 3, 3, 4, 5, 5};\nint m = 1;\nfor (int i = 1; i < 9; ++i)\n    if (a[i] != a[m - 1])\n        a[m++] = a[i];\nprintf(\"%d %d %d\", m, a[2], a[4]);\n```","options":{"A":"5 2 4","B":"9 3 4","C":"5 3 4","D":"5 3 5"},"answer":"D","explain":"快慢指针原地去重：m 是去重后长度（也是下一个写入位置）。\n- i=1：a[1]=1 与 a[0]=1 相等，跳过；\n- i=2：a[2]=2 ≠ a[0]=1 → a[1]=2，m=2；\n- i=3：a[3]=3 ≠ a[1]=2 → a[2]=3，m=3；\n- i=4、5：都是 3，等于 a[2]，跳过；\n- i=6：a[6]=4 ≠ a[2]=3 → a[3]=4，m=4；\n- i=7：a[7]=5 ≠ a[3]=4 → a[4]=5，m=5；\n- i=8：a[8]=5 等于 a[4]=5，跳过。\n最终 m=5，a[2]=3，a[4]=5 → `5 3 5`。","tag":"原题","g":4},"o4_9":{"stem":"在 64 位平台上（int 占 4 字节，指针占 8 字节），下列程序执行后输出的结果是（ ）。\n```c\nint a[5] = {1, 2, 3, 4, 5};\nint *p = a;\nprintf(\"%zu %zu\", sizeof(a), sizeof(p));\n```","options":{"A":"20 20","B":"20 8","C":"8 20","D":"8 8"},"answer":"B","explain":"`sizeof(a)` 是数组总字节 5 × 4 = 20；`sizeof(p)` 是指针 8（64 位平台）。数组名在 sizeof 内不退化。","tag":"原题","g":4},"o4_10":{"stem":"下列程序执行后输出的结果是（ ）。\n```c\nint a[4] = {1, 2, 3, 4};\nint *p = a;\nint x = *p++;\nint y = *++p;\nprintf(\"%d %d %d\", x, y, *p);\n```","options":{"A":"1 2 2","B":"1 3 4","C":"1 3 3","D":"2 3 3"},"answer":"C","explain":"`x = *p++`：先取 a[0] 得 1，p 移到 a[1]；`y = *++p`：p 先移到 a[2] 取 3；此时 `*p` = 3。输出 `1 3 3`。","tag":"原题","g":4},"o5_1":{"stem":"已定义 `int a[6];`，以下哪个下标不能用于访问 a 的元素？","options":{"A":"0","B":"3","C":"5","D":"6"},"answer":"D","explain":"`int a[6]` 的合法下标是 0～5，`a[6]` 越界。","tag":"原题","g":5},"o5_2":{"stem":"执行以下声明后，a[3] 的值是：\n```c\nint a[5] = {2, 4};\n```","options":{"A":"0","B":"2","C":"4","D":"不确定"},"answer":"A","explain":"`int a[5] = {2, 4};` 只初始化前两个，其余元素按标准补 0，所以 a[3] = 0。","tag":"原题","g":5},"o5_3":{"stem":"以下数组有多少个元素？\n```c\nint a[] = {3, 1, 4, 1};\n```","options":{"A":"3","B":"4","C":"5","D":"无法确定"},"answer":"B","explain":"省略长度的数组按初始化列表的元素个数确定：4 个元素。","tag":"原题","g":5},"o5_4":{"stem":"执行以下代码后，a[2] 的值是：\n```c\nint a[4] = {1, 3, 5, 7};\na[2] = a[0] + a[3];\n```","options":{"A":"5","B":"7","C":"8","D":"12"},"answer":"C","explain":"`a[2] = a[0] + a[3] = 1 + 7 = 8`。","tag":"原题","g":5},"o5_5":{"stem":"执行以下代码后，sum 的值是：\n```c\nint a[4] = {2, -1, 3, 0};\nint sum = 0;\nfor (int i = 0; i < 4; i++) {\n    sum += a[i];\n}\n```","options":{"A":"3","B":"4","C":"5","D":"6"},"answer":"B","explain":"2 + (−1) + 3 + 0 = 4。","tag":"原题","g":5},"o5_6":{"stem":"在数组定义所在的 main 中，以下 count 的值是：\n```c\nint a[7] = {0};\nint count = sizeof(a) / sizeof(a[0]);\n```","options":{"A":"1","B":"6","C":"7","D":"28"},"answer":"C","explain":"在数组定义所在的 main 里，数组未退化：`sizeof(a) = 28`，`sizeof(a[0]) = 4`，count = 7。**坑**：把 `sizeof(a)` 当 7 或把 count 当 28。","tag":"原题","g":5},"o5_7":{"stem":"以下 x 的值是：\n```c\nint a[2][3] = {{1, 2, 3}, {4, 5, 6}};\nint x = a[1][2];\n```","options":{"A":"3","B":"4","C":"5","D":"6"},"answer":"D","explain":"行主序存储，`a[1][2]` 是第二行第三个元素，值 6。","tag":"原题","g":5},"o5_8":{"stem":"以下 x 的值是：\n```c\nint a[2][3] = {{1}, {2, 3}};\nint x = a[0][1] + a[1][2];\n```","options":{"A":"0","B":"1","C":"3","D":"不确定"},"answer":"A","explain":"`{{1}, {2, 3}}`：第一行初始化为 `{1, 0, 0}`，第二行 `{2, 3, 0}`。`a[0][1] + a[1][2] = 0 + 0 = 0`。**坑**：以为没写到的元素「不确定」，在部分初始化时未列出的元素一律为 0。","tag":"原题","g":5},"o5_9":{"stem":"以下 x 的值是：\n```c\nint a[2][3] = {1, 2, 3, 4, 5, 6};\nint x = a[1][0];\n```","options":{"A":"2","B":"3","C":"4","D":"5"},"answer":"C","explain":"`{1,2,3,4,5,6}` 按行展开，第一行 1、2、3，第二行 4、5、6，`a[1][0] = 4`。","tag":"原题","g":5},"o5_10":{"stem":"以下数组有多少行？\n```c\nint a[][2] = {{1, 2}, {3, 4}, {5, 6}};\n```","options":{"A":"2","B":"3","C":"5","D":"6"},"answer":"B","explain":"`int a[][2]` 行数省略，按初始化时每行 2 个元素推断：`{1,2}`、`{3,4}`、`{5,6}` 共 3 行。","tag":"原题","g":5},"o6_1":{"stem":"已声明 `int add(int a, int b);`，且 x 是一个 int 变量。在调用 `add(x, 3)` 时，哪一组是实参？","options":{"A":"a 和 b","B":"x 和 3","C":"x 和 b","D":"add 和 3"},"answer":"B","explain":"调用 `add(x, 3)` 时传入的是实参 `x` 和 `3`；`a`、`b` 是函数定义里的形参。","tag":"原题","g":6},"o6_2":{"stem":"下面两条 printf 语句合起来输出什么？\n```c\nint x = 4;\n{\n   int x = 7;\n   printf(\"%d \", x);\n}\nprintf(\"%d\\n\", x);\n```","options":{"A":"4 4","B":"4 7","C":"7 7","D":"7 4"},"answer":"D","explain":"内层 `{ int x = 7; }` 声明了一个新局部变量，遮蔽外层 x，块内打印 7；离开块后外层 x 仍是 4，打印 `7 4`。","tag":"原题","g":6},"o6_3":{"stem":"哪项声明表示 show 不接收参数，也不返回值？","options":{"A":"`void show(void);`","B":"`void show(int n);`","C":"`int show(int n);`","D":"`int show(void);`"},"answer":"A","explain":"`void show(void);` 返回类型 void（不返回值）、参数 void（不接收参数）。B 有 int 参数；C 有参数且返回 int；D 返回 int。","tag":"原题","g":6},"o6_4":{"stem":"下列函数调用 `f(4)` 的返回值是多少？\n```c\nint f(int n) {\n  if (n <= 1) { return 1; }\n  return n * f(n - 2);\n}\n```","options":{"A":"4","B":"8","C":"12","D":"24"},"answer":"B","explain":"`f(4) = 4 * f(2)`，`f(2) = 2 * f(0)`，`f(0)` 满足 `n <= 1` 返回 1，所以 4×2×1 = 8。","tag":"原题","g":6},"o6_5":{"stem":"下面的程序片段会输出什么？\n```c\nint next(void){\n  static int count = 2;\n  count++;\n  return count;\n}\n\n/* main 中的语句 */\nint a = next();\nint b = next();\nprintf(\"%d %d\\n\", a, b);\n```","options":{"A":"2 3","B":"3 3","C":"3 4","D":"4 4"},"answer":"C","explain":"`static int count = 2;` 只在第一次进入时初始化，之后跨调用保留。第一次 count 变 3，返回 3；第二次变 4，返回 4。输出 `3 4`。","tag":"原题","g":6},"o6_6":{"stem":"data.c 已定义 `int total = 12;`。在另一个文件中使用 `extern int total;`，其作用是什么？","options":{"A":"声明可以使用同一个 total，不另外创建一个变量","B":"新定义一个值为 0 的局部变量 total","C":"把 data.c 中的 total 改成 12","D":"把 total 限制为只能在 data.c 中使用"},"answer":"A","explain":"`extern int total;` 是**声明**不是定义，不分配空间，告诉编译器/链接器这个变量在别的文件里定义，使用 data.c 中的同一个 total。B、C、D 都不对。","tag":"原题","g":6},"o6_7":{"stem":"下面的程序片段会输出什么？\n```c\nint increase(int x) {\n   x = x + 2;\n   return x;\n}\n\n/* main 中的语句 */\nint n = 5;\nint m = increase(n);\nprintf(\"%d %d\\n\", n, m);\n```","options":{"A":"7 7","B":"7 5","C":"5 7","D":"5 5"},"answer":"C","explain":"C 是值传递，`increase(n)` 里改的是副本 x，n 保持 5；返回值 7 赋给 m。输出 `5 7`。","tag":"原题","g":6},"o6_8":{"stem":"```c\nint x = 5;\n\nvoid change(int x) {\n  x = x + 3;\n  printf(\"%d \", x);\n}\n\nvoid update(void) {\n  x = x * 2;\n  int x = 4;\n  x = x + 1;\n  printf(\"%d \", x);\n}\n\nint main(void) {\n  int x = 2;\n  change(x);\n  update();\n  printf(\"%d %d\", x, 0);\n  return 0;\n}\n```\n程序运行后的输出结果是（ ）。","options":{"A":"5 5 2 0","B":"5 5 10 0","C":"8 5 2 0","D":"5 10 2 0"},"answer":"A","explain":"拆开看三处输出：\n- `change(x)`：值传递，x=2 在函数内变 5 并打印 `5 `，main 的 x 不变；\n- `update()`：函数里第一句 `x = x * 2;` 在本块 `int x = 4;` 声明之前，此时可见的是全局 x（5），改完全局 x 变 10；随后 `int x = 4;` 定义新局部 x，`x = x + 1` 后打印 `5 `（注意打印的是这个局部 x，全局 x 的 10 没有被打印）；\n- main 里自己的局部 x 仍是 2，打印 `2 0`。\n合起来 `5 5 2 0`。**坑**：第二处容易把 `5` 错当成全局的 10，或把 `change` 当传址。","tag":"原题","g":6},"o6_9":{"stem":"```c\n#include <stdio.h>\n\nint main(void) {\n    char c = 'Y';\n    c = (c - 'A' + 3) % 26 + 'A';\n    printf(\"%c\", c);\n    return 0;\n}\n```\n参考：ABCDEFGHIJKLMNOPQRSTUVWXYZ。程序输出结果是（ ）。","options":{"A":"A","B":"B","C":"C","D":"D"},"answer":"B","explain":"`'Y' - 'A'` = 24，+3 = 27，`27 % 26 = 1`，再 `+ 'A'` 得到 `'B'`。等价于 Y 往后移 3 位绕回 B。","tag":"原题","g":6},"o6_10":{"stem":"main.c 中有 `int calc(int n);` 的声明，并实际调用了 calc。calc 的定义只在 func.c 中。如果只编译 main.c 并尝试生成可执行文件，最可能发生什么？","options":{"A":"编译时就会因为函数没有声明而失败","B":"生成的程序会自动把 calc 的返回值设为 0","C":"生成的可执行文件可以正常调用 func.c 中的函数","D":"main.c 可以编译成目标文件，但链接时找不到 calc 的定义"},"answer":"D","explain":"calc 有声明，main.c 能正常编译成目标文件；链接时在 func.c 的对象文件里找 calc 的定义，找不到就报链接错误（undefined reference）。说「编译时就失败」不对，因为声明是有的。","tag":"原题","g":6},"o7_1":{"stem":"当循环体与循环条件逻辑上不配合，导致循环条件永远无法满足、循环持续执行时，这种情况被称为？","options":{"A":"嵌套循环","B":"死循环","C":"标志循环","D":"计数循环"},"answer":"B","explain":"条件永远为真、循环无法终止，就是死循环。嵌套循环、标志循环、计数循环都是别的概念。","tag":"原题","g":7},"o7_2":{"stem":"在 C 语言的 while 循环中，循环体能够被执行的条件是？","options":{"A":"循环条件表达式的值为假","B":"循环条件表达式的值为真","C":"循环体至少执行一次","D":"先执行循环体，再判断条件"},"answer":"B","explain":"`while` 先判断后执行，条件为真才进循环体；条件为假时一次都不执行。","tag":"原题","g":7},"o7_3":{"stem":"关于 do-while 循环，下列说法正确的是？","options":{"A":"循环体有可能一次都不执行","B":"先判断循环条件，再执行循环体","C":"循环体至少会执行一次","D":"无法与 while 循环实现等价的功能"},"answer":"C","explain":"`do-while` 先执行循环体再判断条件，所以**至少执行一次**；可以与 while 实现等价功能（包一层即可）。","tag":"原题","g":7},"o7_4":{"stem":"对于标准 for 循环 `for(表达式1; 表达式2; 表达式3)`，其执行顺序描述正确的是？","options":{"A":"表达式1 → 表达式2 → 表达式3 → 循环体","B":"表达式1 → 表达式2 → 循环体 → 表达式3","C":"表达式2 → 表达式1 → 循环体 → 表达式3","D":"循环体 → 表达式1 → 表达式2 → 表达式3"},"answer":"B","explain":"`for (表达式1; 表达式2; 表达式3)` 顺序：表达式 1（通常初始化，只执行一次）→ 表达式 2（条件）→ 循环体 → 表达式 3（步进）→ 回到表达式 2。","tag":"原题","g":7},"o7_5":{"stem":"下列 for 循环写法中，等价于 `while(1)` 死循环的是？","options":{"A":"`for(int i=0; i<10; i++)`","B":"`for(int i=10; i>0; i--)`","C":"`for( ; ; )`","D":"`for(int i=0; i<10; i+=2)`"},"answer":"C","explain":"`for ( ; ; )` 三个表达式都省略，条件恒真，等价于 `while (1)`。","tag":"原题","g":7},"o7_6":{"stem":"在循环结构中，break 语句的作用是？","options":{"A":"跳过本次循环，继续执行下一次循环","B":"跳出当前整个循环，执行循环之后的语句","C":"终止整个程序的运行","D":"返回到循环开头，重新判断条件"},"answer":"B","explain":"`break` 跳出当前这一层循环，继续执行循环之后的语句；A 是 `continue`；C 是 `exit`/`return` 之类。","tag":"原题","g":7},"o7_7":{"stem":"在循环结构中，continue 语句的作用是？","options":{"A":"跳出当前整个循环","B":"终止程序运行","C":"跳过本次循环的剩余语句，进入下一次循环判断","D":"重新执行循环体的第一条语句"},"answer":"C","explain":"`continue` 跳过本次循环剩下的语句，进入下一次循环的条件判断（for 还要先执行表达式 3）。","tag":"原题","g":7},"o7_8":{"stem":"关于循环嵌套，下列说法错误的是？","options":{"A":"外层循环执行一次，内层循环会完整执行一轮","B":"只有 for 循环可以嵌套，while 和 do-while 不能嵌套","C":"输出矩阵、九九乘法表都是循环嵌套的典型应用","D":"一个循环体内包含另一个完整的循环结构，称为循环嵌套"},"answer":"B","explain":"错误项是 B：for、while、do-while 都可以任意互相嵌套，没有「只有 for 能嵌套」的限制。A、C、D 都是正确描述。","tag":"原题","g":7},"o7_9":{"stem":"执行以下代码后，输出的结果是？\n```c\nint i;\nfor(i=1; i<=5; i++){\n    if(i == 3) break;\n    printf(\"%d \", i);\n}\n```","options":{"A":"1 2","B":"1 2 3","C":"1 2 4 5","D":"1 2 3 4 5"},"answer":"A","explain":"i=1 打印 1；i=2 打印 2；i=3 时 `if (i == 3) break;` 直接跳出，3 不会打印。输出 `1 2`。","tag":"原题","g":7},"o7_10":{"stem":"对于 C 语言的 for 循环 `for(表达式1; 表达式2; 表达式3)`，下列关于表达式省略的说法正确的是？","options":{"A":"表达式1不能省略，否则程序会编译报错","B":"若省略表达式2，等价于循环条件恒为真，会形成死循环","C":"表达式3只能是循环变量的自增或自减语句","D":"三个表达式不可以同时省略"},"answer":"B","explain":"省略表达式 2 等价于条件恒为真，形成死循环。A 错（表达式 1 可省略，如 `for (; i < n; )`）；C 错（表达式 3 可以是任意语句，如 `i += 2`、`printf` 等）；D 错（三个可以同时省略，即 `for (;;)`）。","tag":"原题","g":7},"o8_1":{"stem":"```c\nint a=3,b=5;\nprintf(\"%d\", a < b);\n```\n程序输出结果为：","options":{"A":"0","B":"1","C":"3","D":"5"},"answer":"B","explain":"关系运算结果类型是 int，真为 1、假为 0。3 < 5 为真，输出 1。","tag":"原题","g":8},"o8_2":{"stem":"```c\nint x=10,y=20;\nint res = (x>5) && (y<20);\nprintf(\"%d\", res);\n```\n程序输出结果为：","options":{"A":"0","B":"1","C":"10","D":"20"},"answer":"A","explain":"`(x > 5)` 为真（10 > 5），`(y < 20)` 为假（20 < 20 不成立），真 && 假 = 假，输出 0。**坑**：把 `y < 20` 看成真，或者以为 `&&` 返回的是原值。","tag":"原题","g":8},"o8_3":{"stem":"```c\nint a=0,b=100;\nif(a && ++b)\n{\n    printf(\"ok\");\n}\nprintf(\"%d\",b);\n```\n则输出的 b 的值为：","options":{"A":"0","B":"ok","C":"100","D":"101"},"answer":"C","explain":"`a = 0` 使 `&&` 短路，`++b` 不执行，b 保持 100；`if` 条件为假，不输出 `ok`。最终只输出 b 的值 100。","tag":"原题","g":8},"o8_4":{"stem":"```c\nint a=5,b=3;\nif(a>4)\nif(b>5) printf(\"A\");\nelse printf(\"B\");\n```\n程序的输出为：","options":{"A":"A","B":"B","C":"无输出","D":"编译报错"},"answer":"B","explain":"悬挂 `else` 绑定最近的未配对 `if`（内层 b>5 那个）。a>4 真进入内层，b>5 假 → 执行 else → 输出 `B`。","tag":"原题","g":8},"o8_5":{"stem":"```c\nint x=6;\nif(x>2 && x<9)\n    printf(\"yes\");\nelse\n    printf(\"no\");\n```\n程序的输出为：","options":{"A":"yes","B":"no","C":"6","D":"2"},"answer":"A","explain":"6 > 2 且 6 < 9，条件为真，输出 `yes`。","tag":"原题","g":8},"o8_6":{"stem":"```c\nint m=1,n=2;\nif(m>0 || ++n)\n{\n}\nprintf(\"%d\",n);\n```\n程序输出的 n 的值为：","options":{"A":"1","B":"2","C":"3","D":"0"},"answer":"B","explain":"`m > 0` 已经为真，`||` 短路，`++n` 不执行，n 保持 2。","tag":"原题","g":8},"o8_7":{"stem":"```c\nint x=5;\nif(x=3)\n    printf(\"true\");\nelse\n    printf(\"false\");\n```\n程序的输出为：","options":{"A":"true","B":"false","C":"5","D":"3"},"answer":"A","explain":"`if (x = 3)` 是赋值，表达式值为 3（非 0）→ 真，输出 `true`。若写 `if (x == 3)` 则看 x 原值 5，结果相反。","tag":"原题","g":8},"o8_8":{"stem":"```c\nint score = 85;\nif(score >=60) printf(\"pass\");\nelse if(score >=80) printf(\"good\");\nelse printf(\"excellent\");\n```\n程序的输出为：","options":{"A":"pass","B":"good","C":"excellent","D":"无输出"},"answer":"A","explain":"score = 85：第一个 `if (score >= 60)` 成立直接输出 `pass`，后面的 `else if (score >= 80)` 根本不会被判断。**坑**：条件写反了（应先判高分），这是很典型的逻辑顺序错误。","tag":"原题","g":8},"o8_9":{"stem":"```c\nint a=1,b=0,c=1;\nint r = a && b || c;\nprintf(\"%d\",r);\n```\n程序的输出为：","options":{"A":"0","B":"1","C":"2","D":"3"},"answer":"B","explain":"优先级 `&&` 高于 `||`：`(1 && 0) || 1` = `0 || 1` = 1。","tag":"原题","g":8},"o8_10":{"stem":"```c\nint a = 2;\nswitch(a)\n{\n    case 1: printf(\"A\");\n    case 2: printf(\"B\");\n    case 3: printf(\"C\"); break;\n    default: printf(\"D\");\n}\n```\n程序的输出为：","options":{"A":"B","B":"BC","C":"C","D":"BCD"},"answer":"B","explain":"a = 2 从 `case 2` 进入，打印 B；没有 `break`，继续贯穿到 `case 3` 打印 C；遇到 `break` 结束。输出 `BC`。","tag":"原题","g":8},"o9_1":{"stem":"执行下列语句后，x 和 y 的值依次是：\n```c\nint x = 18 + 12 / 3 * 2;\nint y = (18 + 12) / 3 * 2;\n```","options":{"A":"26，20","B":"20，20","C":"26，5","D":"20，5"},"answer":"A","explain":"`12 / 3 * 2` 同级、左结合：先 `12 / 3 = 4`，再 `4 * 2 = 8`，最后 18 + 8 = 26。`(18 + 12) / 3 * 2 = 30 / 3 * 2 = 20`。**坑**：把乘除看成先乘后除。","tag":"原题","g":9},"o9_2":{"stem":"已声明字符变量 c，表达式 `sizeof(c)` 的值是：\n```c\nchar c = 'A';\n```","options":{"A":"0","B":"1","C":"2","D":"4"},"answer":"B","explain":"C 标准规定 `sizeof(char)` 恒为 1（一个字节）。","tag":"原题","g":9},"o9_3":{"stem":"a 和 b 已按下列语句声明。以下哪一条赋值语句在 C 语言中合法？\n```c\nint a = 2, b = 5;\n```","options":{"A":"`a + b = 7;`","B":"`(a = b) = 7;`","C":"`a = b + 1;`","D":"`5 = a;`"},"answer":"C","explain":"赋值号左边必须是**左值**（可修改的存储位置）。`a = b + 1` 合法；`a + b = 7`、`5 = a` 左边不是左值；`(a = b) = 7` 中 `a = b` 的结果不是左值，C 里也不合法。","tag":"原题","g":9},"o9_4":{"stem":"按顺序执行下列语句后，a、b、c 的值依次是：\n```c\nint a = 5;\nint b = a++;\nint c = ++a;\n```","options":{"A":"7，6，7","B":"6，5，6","C":"7，5，6","D":"7，5，7"},"answer":"D","explain":"`b = a++`：后缀 ++ 先把旧值 5 赋给 b，a 变 6；`c = ++a`：前缀 ++ 先把 a 加到 7，再赋给 c。a=7、b=5、c=7。","tag":"原题","g":9},"o9_5":{"stem":"按顺序执行下列语句后，a、b、c 的值依次是：\n```c\nint a = 0, b = 2, c = 5;\na = b = c;\nc = (a == b);\n```","options":{"A":"5，5，5","B":"1，1，1","C":"5，5，1","D":"0，5，1"},"answer":"C","explain":"赋值运算从右向左结合：`a = b = c` 相当于 `b = c; a = b;`，a、b、c 都是 5；然后 `c = (a == b)`，5 == 5 为真，c 变 1。得 `5 5 1`。","tag":"原题","g":9},"o9_6":{"stem":"执行下列语句后，result 的值是：\n```c\nint a = 0, b = 3, c = 5;\nint result = !a && b < c || b == 0;\n```","options":{"A":"1","B":"0","C":"3","D":"5"},"answer":"A","explain":"`!a` = 1，`b < c`（3 < 5）= 1，`1 && 1` = 1；`b == 0` = 0；`1 || 0` = 1。","tag":"原题","g":9},"o9_7":{"stem":"执行下列语句后，x、y、z 的值依次是：\n```c\nint a = 6, b = 3;\nint x = a & b;\nint y = a ^ b;\nint z = a && b;\n```","options":{"A":"2，5，2","B":"1，5，1","C":"2，7，1","D":"2，5，1"},"answer":"D","explain":"6 = 110、3 = 011：按位与 `110 & 011 = 010` = 2；按位异或 `110 ^ 011 = 101` = 5；逻辑与 `6 && 3` = 1。得 `2 5 1`。**坑**：把 `^` 当成幂或逻辑异或，把 `&&` 当按位算。","tag":"原题","g":9},"o9_8":{"stem":"执行下列语句后，x 的值是：\n```c\nint a = 6, b = 3;\nint x = a | b;\n```","options":{"A":"2","B":"7","C":"5","D":"6"},"answer":"B","explain":"6 | 3 = 110 | 011 = 111 = 7。","tag":"原题","g":9},"o9_9":{"stem":"按顺序执行下列语句后，x 的值是：\n```c\nint x = 17;\nx += 5;\nx /= 4;\nx %= 3;\n```","options":{"A":"2","B":"1","C":"5","D":"0"},"answer":"A","explain":"按顺序：17 + 5 = 22；22 / 4 = 5（整除）；5 % 3 = 2。","tag":"原题","g":9},"o9_10":{"stem":"执行下列语句后，result 的值是：\n```c\nint a = 8, b = 5;\nint result = (a > b) ? a - b : b - a;\n```","options":{"A":"-3","B":"1","C":"3","D":"8"},"answer":"C","explain":"8 > 5 为真，取 `a - b` = 8 − 5 = 3。","tag":"原题","g":9},"o10_1":{"stem":"执行下列语句后，x 的值是：\n```c\nint x = 4 + 3 * 2;\n```","options":{"A":"14","B":"10","C":"11","D":"12"},"answer":"B","explain":"先乘后加：4 + 3 × 2 = 10。","tag":"原题","g":10},"o10_2":{"stem":"执行下列语句后，q 和 r 的值依次是：\n```c\nint q = 17 / 5;\nint r = 17 % 5;\n```","options":{"A":"3，2","B":"3，3","C":"2，3","D":"4，2"},"answer":"A","explain":"整数除法舍去小数：17 / 5 = 3；取余 17 % 5 = 2。","tag":"原题","g":10},"o10_3":{"stem":"执行下列语句后，x 和 y 的值依次是：\n```c\nint a = 7, b = 2;\ndouble x = (double)a / b;\ndouble y = (double)(a / b);\n```","options":{"A":"3.0，3.0","B":"3.5，3.5","C":"3.0，3.5","D":"3.5，3.0"},"answer":"D","explain":"`(double)a / b`：先把 a 转成 double，再做浮点除法 7.0 / 2 = 3.5；`(double)(a / b)`：先做整数除法得 3，再转 double 得 3.0。**坑**：转换写的位置不同，结果完全不同。","tag":"原题","g":10},"o10_4":{"stem":"执行下列语句后，a 和 b 的值依次是：\n```c\nint a = 3;\nint b = a++;\n```","options":{"A":"3，3","B":"4，4","C":"4，3","D":"3，4"},"answer":"C","explain":"`a++` 的值是加之前的值 3，赋给 b；之后 a 变 4。得 `4 3`。","tag":"原题","g":10},"o10_5":{"stem":"执行下列语句后，result 的值是：\n```c\nint a = 6, b = 6;\nint result = (a >= b);\n```","options":{"A":"0","B":"1","C":"6","D":"12"},"answer":"B","explain":"`6 >= 6` 为真，关系表达式是 0/1 → 1。","tag":"原题","g":10},"o10_6":{"stem":"执行下列语句后，x 和 y 的值依次是：\n```c\nint a = 0, b = 5;\nint x = a && b;\nint y = a || b;\n```","options":{"A":"0，1","B":"1，0","C":"0，5","D":"1，1"},"answer":"A","explain":"`0 && 5` = 0；`0 || 5` = 1。逻辑运算的结果恒为 0 或 1，不是 5。","tag":"原题","g":10},"o10_7":{"stem":"执行下列语句后，x 的值是：\n```c\nint x = 5 & 3;\n```","options":{"A":"7","B":"1","C":"6","D":"0"},"answer":"B","explain":"5 & 3 = 101 & 011 = 001 = 1。","tag":"原题","g":10},"o10_8":{"stem":"执行下列语句后，x 的值是：\n```c\nunsigned int x = 3u << 1;\n```","options":{"A":"1","B":"3","C":"4","D":"6"},"answer":"D","explain":"`3u << 1` 左移一位 = 3 × 2 = 6。","tag":"原题","g":10},"o10_9":{"stem":"执行下列语句后，x 的值是：\n```c\nint x = 8;\nx += 4;\n```","options":{"A":"4","B":"8","C":"12","D":"32"},"answer":"C","explain":"`x += 4` 即 `x = x + 4`，8 + 4 = 12。","tag":"原题","g":10},"o10_10":{"stem":"执行下列语句后，result 的值是：\n```c\nint a = 4, b = 9;\nint result = (a > b) ? a : b;\n```","options":{"A":"4","B":"9","C":"1","D":"0"},"answer":"B","explain":"4 > 9 为假，取冒号后面的 b = 9。","tag":"原题","g":10},"o11_1":{"stem":"`0xDEF` 的十进制值是多少？","options":{"A":"3567","B":"3456","C":"3600","D":"4095"},"answer":"A","explain":"`0xDEF` = 13 × 256 + 14 × 16 + 15 = 3328 + 224 + 15 = 3567。","tag":"原题","g":11},"o11_2":{"stem":"二进制 `1101 1110 1111` 转换成十六进制后是","options":{"A":"BDF","B":"DEF","C":"EFD","D":"DFF"},"answer":"B","explain":"每 4 位二进制对应 1 位十六进制：1101 = D、1110 = E、1111 = F → `DEF`。","tag":"原题","g":11},"o11_3":{"stem":"科学计数法表示的数 `1.79e-01` 对应的实际数值是？","options":{"A":"17.9","B":"179","C":"0.179","D":"0.0179"},"answer":"C","explain":"`e-01` 表示 × 10⁻¹，所以 1.79 × 0.1 = 0.179。","tag":"原题","g":11},"o11_4":{"stem":"在 8 位二进制补码中，`00010110 + 11111010 = ?`（结果选项为十进制表示）","options":{"A":"16","B":"44","C":"-16","D":"28"},"answer":"A","explain":"8 位补码：`00010110` = 22；`11111010` = 250（无符号），按补码解释是 −6。22 + (−6) = 16，落在 8 位范围内，不需要回绕。也可直接按无符号加：22 + 250 = 272 ≡ 272 − 256 = 16。","tag":"原题","g":11},"o11_5":{"stem":"若 x 的值为 13.37，`printf(\"%08.2f\", x)` 的输出是？","options":{"A":"13.37","B":"00013.37","C":"13.370000","D":"0000013.37"},"answer":"B","explain":"格式 `%08.2f`：最小宽度 8、小数 2 位。`13.37` 占 5 个字符，左补 3 个 `0` → `00013.37`。","tag":"原题","g":11},"o11_6":{"stem":"下列哪个写法表示 float 类型的浮点常量？","options":{"A":"42.0f","B":"42","C":"42L","D":"0x2A"},"answer":"A","explain":"`42.0f` 后缀 f 表示 float 类型常量；`42` 是 int，`42L` 是 long，`0x2A` 是十六进制整型常量。","tag":"原题","g":11},"o11_7":{"stem":"`(143)₈` 的十进制值是多少","options":{"A":"83","B":"99","C":"115","D":"143"},"answer":"B","explain":"`(143)₈` = 1 × 64 + 4 × 8 + 3 = 64 + 32 + 3 = 99。","tag":"原题","g":11},"o11_8":{"stem":"若按 8 位无符号整数理解，`unsigned char` 能表示的范围是？","options":{"A":"-128 到 127","B":"0 到 127","C":"0 到 255","D":"-255 到 255"},"answer":"C","explain":"8 位无符号 char 的范围是 0～255；`−128～127` 是 signed char。","tag":"原题","g":11},"o11_9":{"stem":"数值 -7 的 8 位二进制补码表示是？","options":{"A":"00000111","B":"11111000","C":"11111001","D":"10000111"},"answer":"C","explain":"−7 的补码：7 = `0000 0111`，按位取反 `1111 1000`，加 1 得 `1111 1001`。","tag":"原题","g":11},"o11_10":{"stem":"位模式 `10001001` 按 8 位有符号补码解释时的十进制值是？","options":{"A":"137","B":"-119","C":"-137","D":"119"},"answer":"B","explain":"`10001001` 最高位是 1 → 负数。取反得 `01110110` = 118，加 1 得 119，所以值是 −119。","tag":"原题","g":11},"o12_1":{"stem":"一个 C 程序的入口函数（程序开始执行的函数）是？","options":{"A":"start()","B":"main()","C":"begin()","D":"init()"},"answer":"B","explain":"C 程序入口函数是 `main`（托管环境）。","tag":"原题","g":12},"o12_2":{"stem":"在 printf 函数中，输出一个 int 类型的整数，应使用的格式符是？","options":{"A":"%f","B":"%d","C":"%c","D":"%s"},"answer":"B","explain":"输出 int 用 `%d`；`%f` 浮点、`%c` 字符、`%s` 字符串。","tag":"原题","g":12},"o12_3":{"stem":"以下变量名中，合法的是？","options":{"A":"123abc","B":"int","C":"age_1","D":"a-b"},"answer":"C","explain":"标识符规则：以字母或下划线开头，只含字母、数字、下划线；不能用关键字；不能含 `-`。`123abc` 数字开头非法，`int` 是关键字，`a-b` 含减号，只有 `age_1` 合法。","tag":"原题","g":12},"o12_4":{"stem":"C 语言中，一条语句结束的标志是？","options":{"A":"句号 。","B":"分号 ;","C":"逗号 ,","D":"换行"},"answer":"B","explain":"语句以分号 `;` 结束。","tag":"原题","g":12},"o12_5":{"stem":"以下注释写法中，正确的是？","options":{"A":"/这是一条注释/","B":"/* 这是一条注释 */","C":"\\这是一条注释\\","D":"-- 这是一条注释"},"answer":"B","explain":"注释是 `/* ... */`（C99 起还有 `//` 单行注释）。A、C 的符号不对；D 是 SQL 风格，C 不认。","tag":"原题","g":12},"o12_6":{"stem":"关于 `const int a = 10;`，以下说法正确的是？","options":{"A":"a 的值可以在程序中随时修改","B":"a 的值在定义后不能再修改","C":"a 是一个浮点型变量","D":"a 是一个字符型变量"},"answer":"B","explain":"`const int a = 10;` 表示 a 只读，定义后不能通过 a 修改（企图修改会编译报错）。A 错；C 说成浮点、D 说成字符都不对。","tag":"原题","g":12},"o12_7":{"stem":"以下关于 C 语言基本数据类型的说法，正确的是？","options":{"A":"int 类型用于存储整数","B":"double 类型的精度比 float 低","C":"char 类型只能存储英文字母，不能存储数字字符","D":"float 类型可以精确存储所有小数"},"answer":"A","explain":"`int` 存整数；`double` 精度比 float 高（B 反了）；`char` 可以存 `'0'`～`'9'` 这类字符；float 不能精确表示所有小数（如 0.1）。只有 A 对。","tag":"原题","g":12},"o12_8":{"stem":"执行 `printf(\"%5.2f\", 3.14159);` 的输出结果是（□ 表示空格）？","options":{"A":"3.14","B":"□3.14","C":"3.14□","D":"□3.142"},"answer":"B","explain":"`%5.2f`：最小宽度 5、小数 2 位，`3.14159` 四舍五入为 `3.14`（4 个字符），左补 1 个空格 → `□3.14`。**坑**：把宽度当成总输出字符数里含小数点——是含，但不够宽才补空格。","tag":"原题","g":12},"o12_9":{"stem":"以下变量定义和 printf 输出语句中，格式符与变量类型匹配正确的是？","options":{"A":"`int a = 10; printf(\"%f\", a);`","B":"`double b = 3.14; printf(\"%lf\", b);`","C":"`char c = 'A'; printf(\"%s\", c);`","D":"`float d = 2.5; printf(\"%d\", d);`"},"answer":"B","explain":"`double` 用 `%lf`（或 `%f`）合法；A 用 `%f` 输出 int、C 用 `%s` 输出 char（应为 `%c`）、D 用 `%d` 输出 float，全都类型不匹配。","tag":"原题","g":12},"o12_10":{"stem":"以下输入语句中，正确的是（假设变量均已正确定义）？","options":{"A":"`scanf(\"%d\", a);`","B":"`scanf(\"%ld\", a);`","C":"`scanf(\"%lf\", &f); // f 是 float 类型`","D":"`scanf(\"%s\", str); // str 是字符数组`"},"answer":"D","explain":"`%s` 配字符数组名，数组名本身就是地址，不需要 `&`。A 缺 `&`；B 格式符错；C 中 `%lf` 对应 double，f 是 float 应写 `%f`。","tag":"原题","g":12},"v1_1":{"stem":"```c\nconst char *p = \"A1_2!b\";\nint n = 0;\nwhile (*p) { if (isdigit(*p)) n++; p++; }\n```\nn 的值是？","options":{"A":"1","B":"2","C":"3","D":"4"},"answer":"B","explain":"`isdigit` 只认 0-9；`\"A1_2!b\"` 中数字只有 1、2 两个，n=2","tag":"变式","g":1},"v1_2":{"stem":"```c\nconst char *p = \"north\";\np = \"south\";\nprintf(\"%s\", p);\n```\n输出？","options":{"A":"north","B":"south","C":"northsouth","D":"编译错误"},"answer":"B","explain":"`const char *p` 的 const 管的是 `*p`，p 可以改指向，输出 south","tag":"变式","g":1},"v1_3":{"stem":"```c\nchar s[] = \"rice\";\nconst char *const p = s;\ns[0] = 'm';\nprintf(\"%c\", *(p + 0));\n```\n输出？","options":{"A":"r","B":"i","C":"m","D":"编译失败"},"answer":"C","explain":"`const char *const p` 两者都只读，但 s 本身是普通数组，`s[0]='m'` 合法，读到 m","tag":"变式","g":1},"v1_4":{"stem":"```c\nconst char *p = \"alpha\";\nchar x = *p++;\nchar y = *++p;\n```\nx 和 y 依次是？","options":{"A":"a l","B":"a p","C":"l p","D":"a a"},"answer":"B","explain":"`x = *p++` 先取 `'a'` 再把 p 右移；`y = *++p` 再右移一位取 `'p'` → a p","tag":"变式","g":1},"v1_5":{"stem":"```c\nconst char *s = \"abcde\";\nconst char *l = s, *r = s + 4;\nwhile (l < r) { l++; r--; }\n```\n循环结束后，`*l` 与 `*r` 分别是？","options":{"A":"b d","B":"c c","C":"e a","D":"a e"},"answer":"B","explain":"两指针向中间靠拢，l=r=2 时停，都是 `'c'`","tag":"变式","g":1},"v1_6":{"stem":"```c\nconst char *p = \"x y\\tz\";\nint n = 0;\nwhile (*p) { if (isspace(*p)) n++; p++; }\n```\nn 的值是？","options":{"A":"1","B":"2","C":"3","D":"0"},"answer":"B","explain":"`isspace` 认空格和 `\\t`，共 2 个；x、y、z 不算","tag":"变式","g":1},"v1_7":{"stem":"```c\nconst char *p = \"X97\";\nint x = atoi(p + 1);\n```\nx 的值是？","options":{"A":"0","B":"9","C":"97","D":"7"},"answer":"C","explain":"`p + 1` 指向 `\"97\"`，`atoi` 得 97","tag":"变式","g":1},"v1_8":{"stem":"```c\nconst char *p = \"a1b2c3\";\nint n = 0;\nfor (int i = 0; i < 3; i++) {\n    if (isalpha(*p)) n++;\n    p += 2;\n}\n```\nn 的值是？","options":{"A":"2","B":"3","C":"1","D":"0"},"answer":"B","explain":"p 依次指向下标 0、2、4 的 a、b、c，都是字母，n=3","tag":"变式","g":1},"v1_9":{"stem":"```c\nstruct Car { char model[10]; int seats; };\nstruct Car c = {\"Q3\", 5};\n```\n取得座位数的表达式是？","options":{"A":"`c.seats`","B":"`Car.seats`","C":"`c[seats]`","D":"`seats`"},"answer":"A","explain":"结构体成员用 `.` 访问：`c.seats`","tag":"变式","g":1},"v1_10":{"stem":"```c\nstruct Pair { int a, b; };\nstruct Pair x = {1, 2};\nstruct Pair y = x;\nx.a = 7;\nprintf(\"%d %d\", x.a, y.a);\n```\n输出？","options":{"A":"7 1","B":"7 7","C":"1 7","D":"1 1"},"answer":"A","explain":"结构体整体拷贝是值语义，`x.a=7` 不影响 `y.a=1` → 7 1","tag":"变式","g":1},"v2_1":{"stem":"下列定义中，合法的是？","options":{"A":"`char c = \"Z\";`","B":"`char c = 'Z';`","C":"`char c[2] = 'Z';`","D":"`char *c = 'Z';`"},"answer":"B","explain":"字符常量用单引号；A 是字符串字面量，C、D 类型不匹配","tag":"变式","g":2},"v2_2":{"stem":"`printf(\"%c%c%c\", '\\x42', '\\102', 'B');` 的输出是？","options":{"A":"BBB","B":"B2B","C":"42B","D":"B82"},"answer":"A","explain":"`'\\x42'`=66、`'\\102'`=66、`'B'`=66，都是 B","tag":"变式","g":2},"v2_3":{"stem":"下列哪个数组不能直接交给 `%s` 输出？","options":{"A":"`char a[] = {'X', 'Y', '\\0'};`","B":"`char b[] = \"XY\";`","C":"`char c[3] = {'X', 'Y', '!'};`","D":"`char d[4] = {'X', 'Y', '!', '\\0'};`"},"answer":"C","explain":"`c[3]` 没有 `'\\0'`，`%s` 会越界读；其余都带 `'\\0'`","tag":"变式","g":2},"v2_4":{"stem":"```c\nchar s[8] = \"hi\\0ok\";\nprintf(\"%d %d\", (int)sizeof(s), (int)strlen(s));\n```\n输出？","options":{"A":"8 8","B":"5 2","C":"8 2","D":"4 2"},"answer":"C","explain":"`sizeof(s)` 是数组字节 8；`strlen` 停在第一个 `\\0`（hi 之后），为 2","tag":"变式","g":2},"v2_5":{"stem":"```c\nchar a[8], b[8];\nscanf(\"%7s%7s\", a, b);\n```\n输入一行 `cat dog`，结果是？","options":{"A":"a 是 cat dog，b 为空串","B":"a 是 cat，b 是 dog","C":"a 是 cat，b 未被写入","D":"a 和 b 都读到 cat dog"},"answer":"B","explain":"两个 `%7s` 各读一个不含空白的串：cat 给 a，dog 给 b","tag":"变式","g":2},"v2_6":{"stem":"```c\nputs(\"Go\");\nprintf(\"Now\");\n```\n输出是？","options":{"A":"GoNow","B":"Go Now","C":"只有 Go","D":"第一行 Go，第二行 Now"},"answer":"D","explain":"`puts` 输出后自动换行，`printf` 不换行 → 两行","tag":"变式","g":2},"v2_7":{"stem":"执行 `strcpy(s, \"hi\"); strcat(s, \"TWO\");`，s 至少需要多少个 char 元素？","options":{"A":"5","B":"6","C":"7","D":"4"},"answer":"B","explain":"`\"hiTWO\"` 5 个字符 + `'\\0'` = 6","tag":"变式","g":2},"v2_8":{"stem":"```c\nchar s[5] = {'1', '2', '3', '4', '5'};\nstrncpy(s, \"ABC\", 2);\n```\n哪项描述正确？","options":{"A":"s 前两位变 A、B，s[2] 仍是 `'3'`","B":"s 变成 ABC","C":"s 自动补 `'\\0'`","D":"复制了 3 个字符"},"answer":"A","explain":"n=2 只写 A、B；源长度 3 ≥ n 不补 `'\\0'`，s[2] 保持 `'3'`","tag":"变式","g":2},"v2_9":{"stem":"`strcmp(\"ab\", \"abc\")` 的结果是？","options":{"A":"大于 0","B":"等于 0","C":"小于 0","D":"一定等于 -1"},"answer":"C","explain":"前两字符相同，`'\\0'`(0) < `'c'` → 返回负数，即小于 0","tag":"变式","g":2},"v2_10":{"stem":"```c\nchar s[] = \"banana\";\nchar *p = strchr(s, 'n');\nprintf(\"%d %s\", (int)(p - s), p);\n```\n输出？","options":{"A":"2 nana","B":"2 banana","C":"3 nana","D":"1 anana"},"answer":"A","explain":"第一个 `'n'` 在下标 2，从该处输出 `\"nana\"`","tag":"变式","g":2},"v3_1":{"stem":"关于 `int *p[3]; int (*q)[3];`，哪项正确？","options":{"A":"p 是指向含 3 个 int 数组的指针，q 是指针数组","B":"p 是含 3 个 int 指针的数组，q 是指向含 3 个 int 数组的指针","C":"两者都是指针数组","D":"两者都是数组指针"},"answer":"B","explain":"`int *p[3]` 方括号优先 → p 是指针数组；`int (*q)[3]` 括号优先 → q 是数组指针","tag":"变式","g":3},"v3_2":{"stem":"```c\nint a[4][3];\nint (*p)[3] = a;\n```\n`p + 2` 指向？","options":{"A":"a[1][0]","B":"a[1] 行，类型 `int (*)[3]`","C":"a[2] 行，类型 `int (*)[3]`","D":"a[2][1]"},"answer":"C","explain":"p 是行指针，p+2 跨过两行，指向 a[2]，类型 `int (*)[3]`","tag":"变式","g":3},"v3_3":{"stem":"```c\nint a[] = {1, 2, 3};\nint *p[] = {a + 1, a + 2, a};\n*p[0] += 10;\nprintf(\"%d %d\", a[1], *p[2]);\n```\n输出？","options":{"A":"12 1","B":"11 12","C":"12 3","D":"2 1"},"answer":"A","explain":"`p[0]=a+1`，`*p[0]+=10` 使 a[1]=12；`*p[2]=*a=1` → 12 1","tag":"变式","g":3},"v3_4":{"stem":"假设 `sizeof(int) = 4`、`sizeof(int *) = 8`：\n```c\nint a[8];\nint *p = a;\n```\n`sizeof(a)`、`sizeof(p)` 分别是？","options":{"A":"32 32","B":"8 8","C":"32 8","D":"8 32"},"answer":"C","explain":"`sizeof(a)=8×4=32`；`sizeof(p)=8`","tag":"变式","g":3},"v3_5":{"stem":"```c\nint a[9];\nint *p = a + 3, *q = a + 8;\nprintf(\"%d\", (int)(q - p));\n```\n输出？","options":{"A":"4","B":"5","C":"20","D":"8"},"answer":"B","explain":"同一数组内指针相减得元素个数：8−3=5","tag":"变式","g":3},"v3_6":{"stem":"```c\nvoid ch(int *p) { *p = 4; p++; *p = 5; }\nint main(void) {\n    int a[2] = {1, 1};\n    int *q = a;\n    ch(q);\n    printf(\"%d %d %d\", a[0], a[1], *q);\n    return 0;\n}\n```\n输出？","options":{"A":"4 5 4","B":"5 5 5","C":"4 1 4","D":"4 5 5"},"answer":"A","explain":"形参是指针副本；`*p=4` 改 a[0]；`p++` 移动副本；`*p=5` 改 a[1]；q 仍指 a[0] → 4 5 4","tag":"变式","g":3},"v3_7":{"stem":"```c\nint a[] = {2, 4, 6};\nint *p = a;\nint **pp = &p;\n*pp = a + 1;\nprintf(\"%d %d\", *p, a[0]);\n```\n输出？","options":{"A":"4 2","B":"2 4","C":"4 4","D":"6 2"},"answer":"A","explain":"`*pp` 即 p；`*pp=a+1` 使 p 指向 a[1]=4；a[0] 仍为 2 → 4 2","tag":"变式","g":3},"v3_8":{"stem":"`int a[4][5];` 逐行访问 a 时，形参应写成？","options":{"A":"`void f(int **p)`","B":"`void f(int *p[5])`","C":"`void f(int (*p)[5])`","D":"`void f(int (*p)[4])`"},"answer":"C","explain":"二维数组传参，形参写成行指针 `int (*p)[5]`","tag":"变式","g":3},"v3_9":{"stem":"```c\nint a[3] = {1, 2, 3};\nint *end = a + 3;\n```\n不合法的是？","options":{"A":"`end - a`","B":"`*end`","C":"`end == a + 3`","D":"`*(end - 1)`"},"answer":"B","explain":"end 是尾后指针，可比较、相减、`*(end-1)`。但解引用 `*end` 越界","tag":"变式","g":3},"v3_10":{"stem":"关于升序排序，哪项正确描述冒泡排序？","options":{"A":"每趟把未排序部分的最小值放到最前","B":"每趟相邻比较交换，把未排序部分的最大值移到末尾","C":"每趟只交换一次","D":"每趟从已排序部分选数"},"answer":"B","explain":"冒泡每趟相邻比较交换，把未排序段最大值冒到末尾；A 是选择排序的描述","tag":"变式","g":3},"v4_1":{"stem":"```c\nint a = 3;\nint *p = &a;\n*p = *p * 2;\nprintf(\"%d\", a);\n```\n输出？","options":{"A":"3","B":"6","C":"12","D":"2"},"answer":"B","explain":"`*p` 就是 a，`*p * 2` → 6","tag":"变式","g":4},"v4_2":{"stem":"```c\nvoid add(int *p, int n) {\n    for (int i = 0; i < n; i++) p[i] += 2;\n}\nint main(void) {\n    int a[3] = {1, 2, 3};\n    add(a, 2);\n    printf(\"%d %d\", a[1], a[2]);\n    return 0;\n}\n```\n输出？","options":{"A":"4 3","B":"3 5","C":"4 5","D":"3 3"},"answer":"A","explain":"`add(a, 2)` 给 a[0]、a[1] 各加 2：a[1]=4、a[2] 不变为 3 → 4 3","tag":"变式","g":4},"v4_3":{"stem":"```c\nint a[2][2] = {{1, 2}, {3, 4}};\nint (*p)[2] = a;\nprintf(\"%d\", *(*(p + 1) + 1));\n```\n输出？","options":{"A":"2","B":"4","C":"3","D":"1"},"answer":"B","explain":"`*(p+1)` 是第二行，再 +1 取 a[1][1]=4","tag":"变式","g":4},"v4_4":{"stem":"```c\nint a[10];\nint *p = &a[2], *q = &a[8];\nprintf(\"%d\", (int)(q - p));\n```\n输出？","options":{"A":"4","B":"5","C":"6","D":"24"},"answer":"C","explain":"`&a[8] - &a[2] = 6`（元素个数）","tag":"变式","g":4},"v4_5":{"stem":"```c\nint a[4] = {5, 4, 3, 2};\nint sum = 0;\nfor (int *p = a; p < a + 4; p++) sum += *p;\nprintf(\"%d\", sum);\n```\n输出？","options":{"A":"14","B":"10","C":"5","D":"9"},"answer":"A","explain":"5+4+3+2 = 14","tag":"变式","g":4},"v4_6":{"stem":"```c\nvoid swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }\nint main(void) {\n    int a = 8, b = 2;\n    swap(&a, &b);\n    printf(\"%d %d\", a, b);\n    return 0;\n}\n```\n输出？","options":{"A":"8 2","B":"2 8","C":"8 8","D":"2 2"},"answer":"B","explain":"传地址交换生效 → 2 8","tag":"变式","g":4},"v4_7":{"stem":"```c\nint a[7] = {2, 4, 6, 8, 10, 12, 14};\nint L = -1, R = 7, target = 9;\nwhile (L + 1 < R) {\n    int mid = (L + R) >> 1;\n    if (a[mid] < target) L = mid;\n    else R = mid;\n}\nprintf(\"%d\", R);\n```\n输出？","options":{"A":"3","B":"4","C":"5","D":"7"},"answer":"B","explain":"L=-1,R=7：mid=3（a[3]=8<9）→ L=3；mid=5（a[5]=12≥9）→ R=5；mid=4（a[4]=10≥9）→ R=4；停，R=4","tag":"变式","g":4},"v4_8":{"stem":"```c\nint a[7] = {1, 2, 2, 2, 3, 4, 4};\nint m = 1;\nfor (int i = 1; i < 7; i++)\n    if (a[i] != a[m - 1]) a[m++] = a[i];\nprintf(\"%d %d %d\", m, a[1], a[2]);\n```\n输出？","options":{"A":"4 2 3","B":"7 2 2","C":"4 2 4","D":"4 3 4"},"answer":"A","explain":"去重后 `{1,2,3,4}`，m=4，a[1]=2，a[2]=3 → 4 2 3","tag":"变式","g":4},"v4_9":{"stem":"64 位平台上：\n```c\nchar s[10];\nchar *p = s;\n```\n`sizeof(s)`、`sizeof(p)` 分别是？","options":{"A":"10 10","B":"10 8","C":"8 10","D":"8 8"},"answer":"B","explain":"`sizeof(s)=10`（char 数组），`sizeof(p)=8`（指针）","tag":"变式","g":4},"v4_10":{"stem":"```c\nint a[3] = {4, 5, 6};\nint *p = a;\nint x = *p++;\nint y = *++p;\nprintf(\"%d %d %d\", x, y, *p);\n```\n输出？","options":{"A":"4 5 5","B":"4 6 6","C":"5 6 6","D":"4 5 6"},"answer":"B","explain":"`x=*p++` 得 4（p 移到 a[1]）；`y=*++p` 得 a[2]=6；`*p=6` → 4 6 6","tag":"变式","g":4},"v5_1":{"stem":"已定义 `int a[8];`，哪个下标不能用于访问元素？","options":{"A":"0","B":"4","C":"7","D":"8"},"answer":"D","explain":"合法下标 0..7，8 越界","tag":"变式","g":5},"v5_2":{"stem":"```c\nint a[6] = {9, 8};\n```\na[4] 的值是？","options":{"A":"0","B":"9","C":"8","D":"不确定"},"answer":"A","explain":"部分初始化，未列出的元素补 0","tag":"变式","g":5},"v5_3":{"stem":"```c\nint a[] = {5, 2, 7};\n```\n有多少个元素？","options":{"A":"2","B":"3","C":"4","D":"7"},"answer":"B","explain":"按初始化列表元素个数推断，3 个","tag":"变式","g":5},"v5_4":{"stem":"```c\nint a[4] = {2, 4, 6, 8};\na[1] = a[0] + a[2];\n```\na[1] 的值是？","options":{"A":"4","B":"8","C":"6","D":"10"},"answer":"B","explain":"`a[1] = a[0] + a[2] = 2 + 6 = 8`","tag":"变式","g":5},"v5_5":{"stem":"```c\nint a[3] = {4, -2, 5};\nint s = 0;\nfor (int i = 0; i < 3; i++) s += a[i];\n```\ns 的值是？","options":{"A":"7","B":"5","C":"9","D":"8"},"answer":"A","explain":"4 + (−2) + 5 = 7","tag":"变式","g":5},"v5_6":{"stem":"```c\nint a[10] = {0};\nint count = sizeof(a) / sizeof(a[0]);\n```\ncount 的值是？","options":{"A":"1","B":"9","C":"10","D":"40"},"answer":"C","explain":"`sizeof(a)=40`，`sizeof(a[0])=4`，40/4 = 10","tag":"变式","g":5},"v5_7":{"stem":"```c\nint a[2][3] = {{2, 4, 6}, {8, 10, 12}};\nint x = a[1][2];\n```\nx 的值是？","options":{"A":"6","B":"8","C":"10","D":"12"},"answer":"D","explain":"a[1][2] = 12","tag":"变式","g":5},"v5_8":{"stem":"```c\nint a[2][3] = {{7}, {8, 9}};\nint x = a[0][2] + a[1][1];\n```\nx 的值是？","options":{"A":"9","B":"15","C":"7","D":"0"},"answer":"A","explain":"第一行 `{7,0,0}`，第二行 `{8,9,0}`；a[0][2] + a[1][1] = 0 + 9 = 9","tag":"变式","g":5},"v5_9":{"stem":"```c\nint a[2][3] = {1, 2, 3, 4, 5, 6};\nint x = a[1][1];\n```\nx 的值是？","options":{"A":"2","B":"4","C":"5","D":"6"},"answer":"C","explain":"按行展开得 a[1][1] = 5","tag":"变式","g":5},"v5_10":{"stem":"```c\nint a[][3] = {{1, 2, 3}, {4, 5, 6}};\n```\n数组有多少行？","options":{"A":"1","B":"2","C":"3","D":"6"},"answer":"B","explain":"`{1,2,3}`、`{4,5,6}` 共 2 行","tag":"变式","g":5},"v6_1":{"stem":"已声明 `int mul(int a, int b);`，调用 `mul(3, y)` 时的实参是？","options":{"A":"a 和 b","B":"3 和 y","C":"3 和 b","D":"mul 和 y"},"answer":"B","explain":"实参是调用处传入的 3 和 y；a、b 是形参","tag":"变式","g":6},"v6_2":{"stem":"```c\nint y = 1;\n{\n    int y = 5;\n    printf(\"%d \", y);\n}\nprintf(\"%d\", y);\n```\n输出？","options":{"A":"1 1","B":"5 5","C":"5 1","D":"1 5"},"answer":"C","explain":"块内局部 y=5 遮蔽外层；离开块后外层 y=1 → 5 1","tag":"变式","g":6},"v6_3":{"stem":"哪项声明表示 g 不接收参数、返回 int？","options":{"A":"`int g(void);`","B":"`void g(int);`","C":"`void g(void);`","D":"`int g(int);`"},"answer":"A","explain":"`int g(void);` 无参（void）、返回 int","tag":"变式","g":6},"v6_4":{"stem":"```c\nint f(int n) { return n <= 1 ? 1 : n + f(n - 1); }\n```\n`f(4)` 的值是？","options":{"A":"4","B":"10","C":"24","D":"8"},"answer":"B","explain":"f(4) = 4 + f(3) = 4+3+2+f(1) = 4+3+2+1 = 10","tag":"变式","g":6},"v6_5":{"stem":"```c\nint f(void) { static int c = 5; c++; return c; }\nint main(void) {\n    int a = f(); int b = f();\n    printf(\"%d %d\", a, b);\n    return 0;\n}\n```\n输出？","options":{"A":"5 6","B":"6 6","C":"6 7","D":"7 7"},"answer":"C","explain":"static 局部只初始化一次，跨调用保留：第一次 6、第二次 7","tag":"变式","g":6},"v6_6":{"stem":"`extern int total;` 的作用是？","options":{"A":"分配新空间并初始化为 0","B":"声明引用别处定义的 total，不新建变量","C":"把 total 限定为仅本文件可用","D":"定义 total 并赋值为 12"},"answer":"B","explain":"extern 是声明，不分配空间，引用别处定义的变量","tag":"变式","g":6},"v6_7":{"stem":"```c\nint f(int x) { x = x * 3; return x; }\nint main(void) {\n    int n = 4;\n    int m = f(n);\n    printf(\"%d %d\", n, m);\n    return 0;\n}\n```\n输出？","options":{"A":"12 12","B":"4 12","C":"4 4","D":"12 4"},"answer":"B","explain":"值传递，形参副本被改，n 仍为 4，m=12 → 4 12","tag":"变式","g":6},"v6_8":{"stem":"```c\nint g = 1;\nvoid f(void) {\n    int g = 10;\n    g++;\n    printf(\"%d \", g);\n}\nint main(void) {\n    printf(\"%d \", g);\n    f();\n    printf(\"%d\", g);\n    return 0;\n}\n```\n输出？","options":{"A":"1 11 1","B":"11 11 11","C":"1 11 11","D":"1 1 1"},"answer":"A","explain":"main 打印全局 g=1；f 里局部 g=11 不影响全局；main 再打印全局 g=1 → 1 11 1","tag":"变式","g":6},"v6_9":{"stem":"```c\nchar c = 'C';\nc = (c - 'A' + 5) % 26 + 'A';\nprintf(\"%c\", c);\n```\n输出？","options":{"A":"F","B":"G","C":"H","D":"I"},"answer":"C","explain":"`'C'-'A'=2`，+5=7，%26=7，`+'A'` 得 `'H'`","tag":"变式","g":6},"v6_10":{"stem":"main.c 有声明并调用 `calc`，calc 定义在 func.c。只编译 main.c 生成可执行文件时会怎样？","options":{"A":"成功，直接运行就能用 func.c 中的函数","B":"编译时报「没有声明」","C":"能生成目标文件，链接时找不到 calc 定义而失败","D":"自动把 calc 返回值设为 0 并成功"},"answer":"C","explain":"有声明所以能编译出目标文件；链接时找不到 calc 定义而失败","tag":"变式","g":6},"v7_1":{"stem":"循环条件恒为真、无法终止的循环称为？","options":{"A":"嵌套循环","B":"死循环","C":"计数循环","D":"标志循环"},"answer":"B","explain":"条件恒真、无法终止的循环叫死循环","tag":"变式","g":7},"v7_2":{"stem":"while 循环体能够执行的条件是？","options":{"A":"条件表达式为 0","B":"条件表达式为非 0","C":"先执行循环体再判断","D":"循环体至少执行一次"},"answer":"B","explain":"while 先判断，条件非 0（真）才执行循环体","tag":"变式","g":7},"v7_3":{"stem":"关于 do-while，正确的是？","options":{"A":"循环体可能一次都不执行","B":"先判断条件再执行循环体","C":"循环体至少执行一次","D":"不能实现与 while 等价的功能"},"answer":"C","explain":"do-while 先执行后判断，至少执行一次","tag":"变式","g":7},"v7_4":{"stem":"`for(表达式1; 表达式2; 表达式3)` 的执行顺序是？","options":{"A":"1 → 2 → 3 → 体","B":"1 → 2 → 体 → 3","C":"2 → 1 → 体 → 3","D":"体 → 1 → 2 → 3"},"answer":"B","explain":"表达式 1 → 表达式 2 → 循环体 → 表达式 3","tag":"变式","g":7},"v7_5":{"stem":"与 `while(1)` 等价的是？","options":{"A":"`for(; 0; )`","B":"`for( ; ; )`","C":"`for(i = 0; ; i < 1)`","D":"`while(0)`"},"answer":"B","explain":"`for(;;)` 三个表达式全空，条件恒真","tag":"变式","g":7},"v7_6":{"stem":"`break` 的作用是？","options":{"A":"跳过本次循环，继续下一次","B":"跳出当前这层循环，执行循环之后的语句","C":"结束整个程序","D":"回到循环开头重新判断"},"answer":"B","explain":"break 跳出当前这层循环，执行循环之后的语句","tag":"变式","g":7},"v7_7":{"stem":"`continue` 的作用是？","options":{"A":"跳出当前循环","B":"结束程序","C":"跳过本次剩余语句，进入下一次循环判断","D":"回到循环体第一句"},"answer":"C","explain":"continue 跳过本次剩余语句，进入下一次循环判断（for 先做表达式 3）","tag":"变式","g":7},"v7_8":{"stem":"关于循环嵌套，错误的是？","options":{"A":"外层每执行一次，内层完整跑一轮","B":"只有 for 能嵌套，while 和 do-while 不能","C":"矩阵、九九表是嵌套的典型应用","D":"循环体内含另一个完整循环叫嵌套"},"answer":"B","explain":"错在「只有 for 能嵌套」；for、while、do-while 可任意互相嵌套","tag":"变式","g":7},"v7_9":{"stem":"```c\nint i;\nfor (i = 1; i <= 6; i++) {\n    if (i == 4) continue;\n    if (i == 6) break;\n    printf(\"%d \", i);\n}\n```\n输出？","options":{"A":"1 2 3","B":"1 2 3 4 5","C":"1 2 3 5","D":"1 2 3 4 6"},"answer":"C","explain":"i=1、2、3 打印；i=4 被 continue；i=5 打印；i=6 break → 1 2 3 5","tag":"变式","g":7},"v7_10":{"stem":"关于 for 的三个表达式，正确的是？","options":{"A":"三个表达式可以同时省略","B":"省略表达式 2 等价于条件恒假","C":"表达式 1 必须保留","D":"表达式 3 只能是 `i++`"},"answer":"A","explain":"三个表达式可同时省略（`for(;;)`）；B 错在「等价恒假」，C、D 都过于绝对","tag":"变式","g":7},"v8_1":{"stem":"```c\nint a = 7, b = 2;\nprintf(\"%d\", a < b);\n```\n输出？","options":{"A":"0","B":"1","C":"2","D":"7"},"answer":"A","explain":"7 < 2 为假 → 0","tag":"变式","g":8},"v8_2":{"stem":"```c\nint x = 4, y = 9;\nint r = (x > 1) && (y <= 9);\nprintf(\"%d\", r);\n```\n输出？","options":{"A":"0","B":"1","C":"4","D":"9"},"answer":"B","explain":"4 > 1 真且 9 ≤ 9 真 → 1","tag":"变式","g":8},"v8_3":{"stem":"```c\nint a = 1, b = 50;\nif (a && ++b) { }\nprintf(\"%d\", b);\n```\n输出？","options":{"A":"50","B":"51","C":"1","D":"ok"},"answer":"B","explain":"a=1 为真 → 求值 `++b` 得 51，b=51","tag":"变式","g":8},"v8_4":{"stem":"```c\nint a = 2, b = 6;\nif (a > 1)\n    if (b > 10) printf(\"X\");\n    else printf(\"Y\");\nelse printf(\"Z\");\n```\n输出？","options":{"A":"X","B":"Y","C":"Z","D":"无输出"},"answer":"B","explain":"else 绑定内层 if；a>1 真、b>10 假 → 输出 Y","tag":"变式","g":8},"v8_5":{"stem":"```c\nint x = 10;\nif (x > 5 && x < 15) printf(\"in\");\nelse printf(\"out\");\n```\n输出？","options":{"A":"in","B":"out","C":"10","D":"5"},"answer":"A","explain":"10 > 5 且 10 < 15 → in","tag":"变式","g":8},"v8_6":{"stem":"```c\nint m = 0, n = 7;\nif (m || ++n) { }\nprintf(\"%d\", n);\n```\n输出？","options":{"A":"7","B":"8","C":"0","D":"1"},"answer":"B","explain":"m=0 为假，`||` 继续求值 `++n` → n=8","tag":"变式","g":8},"v8_7":{"stem":"```c\nint x = 8;\nif (x = 0) printf(\"yes\");\nelse printf(\"no\");\n```\n输出？","options":{"A":"yes","B":"no","C":"8","D":"0"},"answer":"B","explain":"`x = 0` 使条件为假 → else → no","tag":"变式","g":8},"v8_8":{"stem":"```c\nint score = 95;\nif (score >= 60) printf(\"C\");\nelse if (score >= 90) printf(\"A\");\nelse printf(\"F\");\n```\n输出？","options":{"A":"C","B":"A","C":"F","D":"无输出"},"answer":"A","explain":"`score >= 60` 先成立 → C，后面的 else if 根本不再判断","tag":"变式","g":8},"v8_9":{"stem":"```c\nint a = 0, b = 1, c = 0;\nint r = a || b && c;\nprintf(\"%d\", r);\n```\n输出？","options":{"A":"0","B":"1","C":"2","D":"3"},"answer":"A","explain":"`&&` 优先：`1 && 0 = 0`，`0 || 0 = 0`","tag":"变式","g":8},"v8_10":{"stem":"```c\nint k = 2;\nswitch (k) {\n    case 1: printf(\"A\"); break;\n    case 2: printf(\"B\");\n    default: printf(\"C\");\n}\n```\n输出？","options":{"A":"B","B":"BC","C":"C","D":"ABC"},"answer":"B","explain":"k=2 从 case 2 进入打印 B，无 break 贯穿 default 打印 C → BC","tag":"变式","g":8},"v9_1":{"stem":"```c\nint x = 10 - 6 / 2 * 3;\n```\nx 的值是？","options":{"A":"1","B":"6","C":"10","D":"12"},"answer":"A","explain":"`6/2=3`，`3*3=9`，`10-9=1`","tag":"变式","g":9},"v9_2":{"stem":"```c\nchar c = 'x';\n```\n`sizeof(c)` 的值是？","options":{"A":"0","B":"1","C":"2","D":"4"},"answer":"B","explain":"`sizeof(char)` 恒为 1","tag":"变式","g":9},"v9_3":{"stem":"下列哪条赋值语句合法？","options":{"A":"`3 = a;`","B":"`a + b = 1;`","C":"`a = (b = 2);`","D":"`(a = b) = 1;`"},"answer":"C","explain":"赋值左侧须为左值：`a = (b = 2)` 合法；A、B、D 左侧不是左值","tag":"变式","g":9},"v9_4":{"stem":"```c\nint a = 5;\nint b = ++a;\nint c = a--;\nprintf(\"%d %d %d\", a, b, c);\n```\n输出？","options":{"A":"5 6 6","B":"6 6 5","C":"6 6 6","D":"5 5 6"},"answer":"A","explain":"`b=++a` 后 a=6、b=6；`c=a--` 取旧值 6、a 变 5 → 5 6 6","tag":"变式","g":9},"v9_5":{"stem":"```c\nint a = 9, b = 1;\na = b = 4;\nb = (a == 4);\nprintf(\"%d %d\", a, b);\n```\n输出？","options":{"A":"4 1","B":"9 4","C":"4 4","D":"0 4"},"answer":"A","explain":"`a=b=4` 使 a=4、b=4；`b=(a==4)` 得 1 → 4 1","tag":"变式","g":9},"v9_6":{"stem":"```c\nint a = 2, b = 0, c = 3;\nint r = a && !b || c == 0;\nprintf(\"%d\", r);\n```\n输出？","options":{"A":"0","B":"1","C":"2","D":"3"},"answer":"B","explain":"`a&&!b = 2&&1 = 1`；`c==0 = 0`；`1||0 = 1`","tag":"变式","g":9},"v9_7":{"stem":"```c\nint a = 5, b = 2;\nint x = a & b;\nint y = a ^ b;\nint z = a && b;\nprintf(\"%d %d %d\", x, y, z);\n```\n输出？","options":{"A":"0 7 1","B":"7 7 1","C":"1 7 1","D":"0 5 1"},"answer":"A","explain":"5=101、2=010：`&` 得 0，`^` 得 7，`&&` 得 1 → 0 7 1","tag":"变式","g":9},"v9_8":{"stem":"```c\nint a = 4, b = 1;\nint x = a | b;\nprintf(\"%d\", x);\n```\n输出？","options":{"A":"4","B":"1","C":"5","D":"0"},"answer":"C","explain":"`4|1` = 101 = 5","tag":"变式","g":9},"v9_9":{"stem":"```c\nint x = 20;\nx -= 6;\nx /= 2;\nx %= 4;\nprintf(\"%d\", x);\n```\n输出？","options":{"A":"3","B":"2","C":"0","D":"1"},"answer":"A","explain":"20−6=14；14/2=7；7%4=3","tag":"变式","g":9},"v9_10":{"stem":"```c\nint a = 3, b = 8;\nint r = (a < b) ? b : a;\nprintf(\"%d\", r);\n```\n输出？","options":{"A":"3","B":"8","C":"1","D":"0"},"answer":"B","explain":"a<b 为真 → 取 b=8","tag":"变式","g":9},"v10_1":{"stem":"```c\nint x = 6 + 4 % 3 * 2;\n```\nx 的值是？","options":{"A":"7","B":"8","C":"10","D":"6"},"answer":"B","explain":"`4%3=1`，`1*2=2`，`6+2=8`","tag":"变式","g":10},"v10_2":{"stem":"```c\nint q = 23 / 4;\nint r = 23 % 4;\n```\nq、r 分别是？","options":{"A":"5，3","B":"5，4","C":"6，3","D":"4，3"},"answer":"A","explain":"`23/4=5`，`23%4=3`","tag":"变式","g":10},"v10_3":{"stem":"```c\nint a = 9, b = 4;\ndouble x = (double)a / b;\ndouble y = (double)(a / b);\n```\nx、y 分别是？","options":{"A":"2.0，2.0","B":"2.25，2.25","C":"2.0，2.25","D":"2.25，2.0"},"answer":"D","explain":"`(double)a/b = 2.25`；`(double)(a/b) = (double)2 = 2.0`","tag":"变式","g":10},"v10_4":{"stem":"```c\nint a = 10;\nint b = a--;\n```\na、b 分别是？","options":{"A":"10，10","B":"9，10","C":"9，9","D":"10，9"},"answer":"B","explain":"`b=a--` 得旧值 10，a 变 9 → 9 10","tag":"变式","g":10},"v10_5":{"stem":"```c\nint a = 5, b = 5;\nint r = (a <= b);\n```\nr 的值是？","options":{"A":"0","B":"1","C":"5","D":"2"},"answer":"B","explain":"5 ≤ 5 为真 → 1","tag":"变式","g":10},"v10_6":{"stem":"```c\nint a = 0, b = 4;\nint x = a && b;\nint y = a || b;\n```\nx、y 分别是？","options":{"A":"0，1","B":"1，1","C":"0，4","D":"1，0"},"answer":"A","explain":"`0&&4=0`；`0||4=1`","tag":"变式","g":10},"v10_7":{"stem":"```c\nint x = 12 & 10;\n```\nx 的值是？","options":{"A":"8","B":"14","C":"6","D":"2"},"answer":"A","explain":"12=1100、10=1010，`&` 得 1000 = 8","tag":"变式","g":10},"v10_8":{"stem":"```c\nunsigned int x = 5u << 2;\n```\nx 的值是？","options":{"A":"10","B":"20","C":"7","D":"5"},"answer":"B","explain":"`5u << 2 = 20`","tag":"变式","g":10},"v10_9":{"stem":"```c\nint x = 9;\nx -= 4;\n```\nx 的值是？","options":{"A":"5","B":"4","C":"9","D":"13"},"answer":"A","explain":"9 − 4 = 5","tag":"变式","g":10},"v10_10":{"stem":"```c\nint a = 6, b = 2;\nint r = (a < b) ? a : b;\n```\nr 的值是？","options":{"A":"6","B":"2","C":"1","D":"0"},"answer":"B","explain":"6 < 2 为假 → 取 b=2","tag":"变式","g":10},"v11_1":{"stem":"`0xBFF` 的十进制值是？","options":{"A":"3071","B":"3055","C":"4095","D":"2879"},"answer":"A","explain":"`0xBFF` = 11×256 + 15×16 + 15 = 2816 + 240 + 15 = 3071","tag":"变式","g":11},"v11_2":{"stem":"二进制 `1011 1100 1010` 转十六进制是？","options":{"A":"BCA","B":"ABC","C":"ACB","D":"CBA"},"answer":"A","explain":"1011=B、1100=C、1010=A → BCA","tag":"变式","g":11},"v11_3":{"stem":"`2.51e-02` 对应的实际数值是？","options":{"A":"0.0251","B":"2.51","C":"0.251","D":"25.1"},"answer":"A","explain":"`e-02` 即 ×10⁻² → 0.0251","tag":"变式","g":11},"v11_4":{"stem":"在 8 位二进制补码中，`00001010 + 11111110` 的结果是（十进制）？","options":{"A":"8","B":"12","C":"-8","D":"10"},"answer":"A","explain":"10 + (−2) = 8；或按无符号 10+254=264 ≡ 264−256=8","tag":"变式","g":11},"v11_5":{"stem":"`printf(\"%07.2f\", 5.5);` 的输出是？","options":{"A":"5.50","B":"0005.50","C":"000005.5","D":"05.50"},"answer":"B","explain":"宽度 7、精度 2：`\"5.50\"` 占 4 字符，左补 3 个 0 → 0005.50","tag":"变式","g":11},"v11_6":{"stem":"下列哪个是 double 类型的常量？","options":{"A":"3.5","B":"3.5f","C":"3.5L","D":"35"},"answer":"A","explain":"3.5 默认是 double；3.5f 是 float，3.5L 是 long double，35 是 int","tag":"变式","g":11},"v11_7":{"stem":"`(246)₈` 的十进制值是？","options":{"A":"166","B":"164","C":"168","D":"246"},"answer":"A","explain":"2×64 + 4×8 + 6 = 128 + 32 + 6 = 166","tag":"变式","g":11},"v11_8":{"stem":"8 位有符号 char 能表示的范围是？","options":{"A":"0 到 255","B":"-128 到 127","C":"-127 到 128","D":"0 到 127"},"answer":"B","explain":"8 位有符号 char：−128～127","tag":"变式","g":11},"v11_9":{"stem":"数值 -9 的 8 位二进制补码表示是？","options":{"A":"00001001","B":"11110110","C":"11110111","D":"10001001"},"answer":"C","explain":"9 = 00001001，取反 11110110，+1 = 11110111","tag":"变式","g":11},"v11_10":{"stem":"位模式 `11001010` 按 8 位有符号补码解释，十进制值是？","options":{"A":"202","B":"-54","C":"-55","D":"54"},"answer":"B","explain":"11001010 无符号为 202，202 − 256 = −54","tag":"变式","g":11},"v12_1":{"stem":"C 语言标准规定，程序入口函数名是？","options":{"A":"main","B":"start","C":"begin","D":"init"},"answer":"A","explain":"C 程序入口是 main","tag":"变式","g":12},"v12_2":{"stem":"printf 输出一个字符，应使用哪个格式符？","options":{"A":"%d","B":"%c","C":"%s","D":"%f"},"answer":"B","explain":"输出字符用 `%c`；`%d` 整数、`%s` 字符串、`%f` 浮点","tag":"变式","g":12},"v12_3":{"stem":"下列标识符合法的是？","options":{"A":"2nd","B":"float","C":"_sum","D":"a+b"},"answer":"C","explain":"标识符须字母或下划线开头；2nd 数字开头，float 是关键字，a+b 含加号","tag":"变式","g":12},"v12_4":{"stem":"C 语句的结束标志是？","options":{"A":"句号","B":"分号","C":"逗号","D":"换行"},"answer":"B","explain":"语句以分号结束","tag":"变式","g":12},"v12_5":{"stem":"下列哪个是合法的单行注释写法？","options":{"A":"`// 注释`","B":"`/* 注释`","C":"`-- 注释`","D":"`\\ 注释`"},"answer":"A","explain":"C99 起支持 `//` 单行注释；B 未闭合，C、D 不是 C 注释","tag":"变式","g":12},"v12_6":{"stem":"关于 `const double pi = 3.14;`，正确的是？","options":{"A":"pi 可随时修改","B":"pi 定义后只读","C":"pi 是 int 型","D":"pi 是 char 型"},"answer":"B","explain":"const 变量只读，定义后不能改","tag":"变式","g":12},"v12_7":{"stem":"下列说法正确的是？","options":{"A":"double 的精度高于 float","B":"char 不能存储数字字符","C":"int 可以存储小数","D":"float 能精确存储所有实数"},"answer":"A","explain":"double 精度高于 float；B 错（char 可存 `'0'`～`'9'`），C 错（int 不存小数），D 错（浮点不精确）","tag":"变式","g":12},"v12_8":{"stem":"`printf(\"%4.1f\", 2.36);` 的输出是（□ 表示空格）？","options":{"A":"2.4","B":"□2.4","C":"2.36","D":"□2.36"},"answer":"B","explain":"2.36 四舍五入为 2.4（3 字符），宽度 4 左补 1 个空格 → □2.4","tag":"变式","g":12},"v12_9":{"stem":"格式符与变量类型匹配正确的是？","options":{"A":"`int a = 1; printf(\"%f\", a);`","B":"`char c = 'A'; printf(\"%s\", c);`","C":"`double d = 1.5; printf(\"%f\", d);`","D":"`float x = 2.5; printf(\"%d\", x);`"},"answer":"C","explain":"double 用 `%f` 合法；A 整型用 `%f` 错，B 字符应用 `%c`，D 浮点用 `%d` 错","tag":"变式","g":12},"v12_10":{"stem":"输入语句中，正确的是？","options":{"A":"`scanf(\"%d\", x);` // x 是 int","B":"`scanf(\"%d\", &x);` // x 是 int","C":"`scanf(\"%f\", &d);` // d 是 double","D":"`scanf(\"%s\", c);` // c 是 char"},"answer":"B","explain":"`%d` 配 int 要取地址 `&x`；A 缺 `&`，C 中 double 应配 `%lf`，D 中 char 不能用 `%s`","tag":"变式","g":12},"x1_1":{"stem":"一个 C 源程序从 .c 文件变成可执行文件，正确的处理顺序是？","options":{"A":"编译 → 预处理 → 汇编 → 链接","B":"预处理 → 编译 → 汇编 → 链接","C":"汇编 → 编译 → 预处理 → 链接","D":"预处理 → 汇编 → 编译 → 链接"},"answer":"B","explain":"预处理展开头文件和宏，编译把代码翻成汇编，汇编生成目标文件，最后由链接器与库合并成可执行文件。","tag":"加餐"},"x1_2":{"stem":"下列标识符中合法的是？","options":{"A":"3sum","B":"_count","C":"int","D":"my-var"},"answer":"B","explain":"标识符只能由字母、数字、下划线组成且不能以数字开头，也不能是关键字；`_count` 合法，`3sum` 以数字开头、`int` 是关键字、`my-var` 含连字符。","tag":"加餐"},"x1_3":{"stem":"关于 C 语言注释，下列说法正确的是？","options":{"A":"// 可以跨多行使用","B":"/* ... */ 可以跨行，但不能嵌套","C":"注释会被编译进可执行文件","D":"注释会降低程序运行速度"},"answer":"B","explain":"`//` 是单行注释；`/* */` 可跨行但不能嵌套；注释在预处理阶段就被删掉，不影响运行速度和可执行文件。","tag":"加餐"},"x1_4":{"stem":"关于 main 函数，下列说法正确的是？","options":{"A":"一个 C 程序可以有多个 main 同时作为入口","B":"main 执行到末尾 } 时，C99 规定等价于 return 0","C":"main 必须写在所有函数前面","D":"main 不能有返回值"},"answer":"B","explain":"C 程序只能有一个 main 作为入口；C99 起 main 到达末尾返回 0；main 的位置任意，也可以写 return 0。","tag":"加餐"},"x1_5":{"stem":"预处理指令 `#include <stdio.h>` 的作用是？","options":{"A":"在运行时加载 stdio 库","B":"在预处理阶段把 stdio.h 的内容插入到该位置","C":"定义 main 函数","D":"只链接 printf 函数"},"answer":"B","explain":"#include 是预处理指令，在预处理阶段把头文件内容文本式地插入到该位置。","tag":"加餐"},"x2_1":{"stem":"在 int 占 4 字节（32 位）的平台上，`unsigned int` 的取值范围是？","options":{"A":"-2147483648 ~ 2147483647","B":"0 ~ 4294967295","C":"0 ~ 65535","D":"-32768 ~ 32767"},"answer":"B","explain":"无符号 32 位整数范围是 0 ~ 2^32-1 = 4294967295；有符号 int 才是 -2^31 ~ 2^31-1。","tag":"加餐"},"x2_2":{"stem":"在 char 为 8 位、范围 -128~127 的平台上，执行 `char c = 300;` 后 c 的值通常是？","options":{"A":"300","B":"44","C":"-44","D":"编译错误"},"answer":"B","explain":"300 超出 8 位，按低 8 位截断：300 - 256 = 44。","tag":"加餐"},"x2_3":{"stem":"关于 static 局部变量，下列说法正确的是？","options":{"A":"每次调用函数都会重新初始化为 0","B":"只初始化一次，函数返回后值仍然保留，生命周期到程序结束","C":"作用域扩大到整个文件","D":"不能再被修改"},"answer":"B","explain":"static 局部变量存放在静态区，只初始化一次，生命周期是整个程序，但作用域仍限于该函数/块。","tag":"加餐"},"x2_4":{"stem":"执行 `double x = 1 / 2;` 后，x 的值是？","options":{"A":"0.5","B":"0.0","C":"1.0","D":"编译错误"},"answer":"B","explain":"1 和 2 都是 int，先做整数除法得 0，再转换成 double 得到 0.0；要得到 0.5 需写 1.0/2。","tag":"加餐"},"x2_5":{"stem":"执行 `int a = (int)3.9; double b = (double)2 / 4;` 后，a + b 的值是？","options":{"A":"3.5","B":"3.0","C":"4.0","D":"4.5"},"answer":"A","explain":"(int)3.9 截断为 3；(double)2/4 = 0.5；3 + 0.5 = 3.5。","tag":"加餐"},"x2_6":{"stem":"`extern int x;` 这条声明的含义是？","options":{"A":"定义并初始化一个全局变量 x","B":"声明 x 在其他地方定义，不分配存储空间","C":"把 x 变成静态变量","D":"用宏替换 x"},"answer":"B","explain":"extern 是外部声明：告诉编译器 x 在别处定义，本处不分配空间；定义（不带 extern 的 int x;）才分配空间。","tag":"加餐"},"x3_1":{"stem":"表达式 `5 & 3 | 2` 的值是？","options":{"A":"3","B":"7","C":"1","D":"0"},"answer":"A","explain":"位与 `&` 的优先级高于位或 `|`：5 & 3 = 1，1 | 2 = 3。","tag":"加餐"},"x3_2":{"stem":"执行 `int a = 3; int x = a << 2;` 后 x 的值是？","options":{"A":"6","B":"12","C":"9","D":"3"},"answer":"B","explain":"左移 2 位等于乘 4：3 << 2 = 12。","tag":"加餐"},"x3_3":{"stem":"表达式 `2 + 3 * 4 % 5` 的值是？","options":{"A":"4","B":"14","C":"2","D":"22"},"answer":"A","explain":"`*` 和 `%` 同级、左结合：3*4=12，12%5=2，2+2=4。","tag":"加餐"},"x3_4":{"stem":"执行 `int a = 1, b = 0, c = 0; if (a || b++) { c = 1; }` 后，b 和 c 的值依次是？","options":{"A":"0 1","B":"1 1","C":"0 0","D":"1 0"},"answer":"A","explain":"`||` 左边 a 为真，右边 `b++` 被短路不执行，b 仍为 0；条件为真，c = 1。","tag":"加餐"},"x3_5":{"stem":"在补码表示下，表达式 `~5` 的值是？","options":{"A":"-5","B":"-6","C":"6","D":"5"},"answer":"B","explain":"按位取反：~x = -x - 1，所以 ~5 = -6。","tag":"加餐"},"x3_6":{"stem":"执行 `int x = 10; x *= 2 + 3;` 后 x 的值是？","options":{"A":"23","B":"50","C":"25","D":"13"},"answer":"B","explain":"复合赋值右侧是整个表达式：x = x * (2 + 3) = 10 * 5 = 50。","tag":"加餐"},"x4_1":{"stem":"执行 `int a = 1; if (a = 0) { printf(\"T\"); } else { printf(\"F\"); }` 输出？","options":{"A":"T","B":"F","C":"编译错误","D":"无输出"},"answer":"B","explain":"`a = 0` 是赋值表达式，值为 0 即假，执行 else 分支输出 F。","tag":"加餐"},"x4_2":{"stem":"下列类型中，不能直接作为 switch 表达式类型的是？","options":{"A":"int","B":"char","C":"float","D":"enum"},"answer":"C","explain":"switch 的表达式必须是整型（int、char、enum 等），不能是 float/double。","tag":"加餐"},"x4_3":{"stem":"switch 语句中某个 case 后漏写 break，会发生什么？","options":{"A":"编译错误","B":"只执行该 case","C":"继续执行后面 case 的语句，直到遇到 break 或 switch 结束","D":"直接跳出 switch"},"answer":"C","explain":"这就是 switch 的“穿透”：没有 break 就会顺序执行后面的 case 语句。","tag":"加餐"},"x4_4":{"stem":"要判断 double x 是否“约等于” 0.1，最稳妥的写法是？","options":{"A":"if (x == 0.1)","B":"if (fabs(x - 0.1) < 1e-9)","C":"if (x = 0.1)","D":"if (x > 0.1)"},"answer":"B","explain":"浮点数是近似存储的，不能直接用 ==；用 fabs 比较误差范围。","tag":"加餐"},"x4_5":{"stem":"执行 `int a = 3; if (a > 2) if (a > 5) printf(\"A\"); else printf(\"B\");` 输出？","options":{"A":"A","B":"B","C":"AB","D":"无输出"},"answer":"B","explain":"else 与最近的未匹配 if 配对，即 `if (a > 5)`；条件为假，输出 B。","tag":"加餐"},"x5_1":{"stem":"执行 `int i = 0; while (i < 3) { printf(\"%d\", i); i++; }` 输出？","options":{"A":"012","B":"123","C":"0123","D":"无限循环"},"answer":"A","explain":"i 从 0 开始，依次输出 0、1、2，i=3 时条件为假结束。","tag":"加餐"},"x5_2":{"stem":"关于 do-while 循环，下列说法正确的是？","options":{"A":"先判断条件再执行循环体","B":"循环体至少执行一次","C":"不能用 break 退出","D":"与 while 在任何情况下完全等价"},"answer":"B","explain":"do-while 先执行循环体再判断条件，所以至少执行一次；while 可能一次都不执行。","tag":"加餐"},"x5_3":{"stem":"执行 `for (int i = 0; i < 5; i++) { if (i == 2) continue; printf(\"%d\", i); }` 输出？","options":{"A":"0134","B":"01234","C":"01","D":"034"},"answer":"A","explain":"i=2 时 continue 跳过 printf，其余照常输出：0、1、3、4。","tag":"加餐"},"x5_4":{"stem":"执行 `int i = 0, s = 0; do { s += i; i++; } while (i < 0);` 后 s 的值是？","options":{"A":"0","B":"1","C":"无限循环","D":"编译错误"},"answer":"A","explain":"do-while 至少执行一次：第一轮 s += 0 得 0，i 变 1，判断 i<0 为假结束。","tag":"加餐"},"x5_5":{"stem":"执行 `for (int i = 1; i <= 3; i++) for (int j = 1; j <= i; j++) printf(\"*\");` 共输出多少个 *？","options":{"A":"3","B":"6","C":"9","D":"12"},"answer":"B","explain":"外层 i=1、2、3 时内层分别执行 1、2、3 次，共 6 个。","tag":"加餐"},"x6_1":{"stem":"关于函数声明与定义，下列说法正确的是？","options":{"A":"声明会为函数分配内存","B":"定义包含函数体；声明只告诉编译器函数名、参数和返回类型","C":"声明必须写在定义之后","D":"函数定义可以没有函数体"},"answer":"B","explain":"定义才有函数体并分配代码空间；声明（原型）以分号结尾，只提供接口信息。","tag":"加餐"},"x6_2":{"stem":"`int f(int n) { return n <= 1 ? 1 : n * f(n - 1); }`，调用 `f(3)` 的返回值是？","options":{"A":"3","B":"6","C":"9","D":"24"},"answer":"B","explain":"f(3) = 3 * f(2) = 3 * 2 * f(1) = 3 * 2 * 1 = 6。","tag":"加餐"},"x6_3":{"stem":"执行 `void f(void) { static int count = 0; count++; }`，连续调用 f() 三次后 count 的值是？","options":{"A":"0","B":"1","C":"3","D":"编译错误"},"answer":"C","explain":"static 局部变量只初始化一次，每次调用保留上次的值，三次后为 3。","tag":"加餐"},"x6_4":{"stem":"关于 `#define MAX 10` 与 `const int MAX = 10;`，下列说法正确的是？","options":{"A":"宏在预处理阶段做文本替换、没有类型检查；const 是有类型的只读变量","B":"两者完全相同","C":"const 会在预处理阶段被替换","D":"宏有类型检查"},"answer":"A","explain":"宏是预处理文本替换，没有类型；const 是真正的变量，有类型和作用域。","tag":"加餐"},"x6_5":{"stem":"执行 `void f(int x) { x = 100; } int main(void) { int a = 1; f(a); return 0; }` 后 a 的值是？","options":{"A":"1","B":"100","C":"0","D":"编译错误"},"answer":"A","explain":"C 语言参数是值传递，形参 x 是实参 a 的副本，修改 x 不影响 a。","tag":"加餐"},"x6_6":{"stem":"头文件里写 `#ifndef X_H` / `#define X_H` / ... / `#endif` 的作用是？","options":{"A":"防止头文件被重复包含","B":"提高运行速度","C":"定义全局变量","D":"开启调试模式"},"answer":"A","explain":"这是头文件保护宏，配合 #ifndef/#define/#endif 防止同一头文件被重复包含导致重复定义。","tag":"加餐"},"x7_1":{"stem":"定义 `int a[5];` 后，下列哪个下标是合法访问？","options":{"A":"5","B":"4","C":"6","D":"-1"},"answer":"B","explain":"数组下标从 0 到 n-1，5 个元素合法下标是 0~4。","tag":"加餐"},"x7_2":{"stem":"定义 `int a[3][4];` 后，按行优先存储，元素 `a[1][2]` 是第几个元素（从 0 开始数）？","options":{"A":"5","B":"6","C":"7","D":"8"},"answer":"B","explain":"行优先：前面有第 0 行的 4 个元素，再加本行 2 个，1×4+2 = 6。","tag":"加餐"},"x7_3":{"stem":"`int a[] = {1, 2, 3, 4};` 后，`sizeof(a) / sizeof(a[0])` 的值是？","options":{"A":"3","B":"4","C":"8","D":"16"},"answer":"B","explain":"数组共 4 个 int 元素，总字节 16，单个 int 4 字节，16/4 = 4。","tag":"加餐"},"x7_4":{"stem":"使用二分查找算法前，数组必须满足什么条件？","options":{"A":"无序","B":"有序","C":"元素全为正数","D":"长度为偶数"},"answer":"B","explain":"二分查找每次根据中间元素判断目标在哪一半，前提是数组有序。","tag":"加餐"},"x7_5":{"stem":"对数组做升序冒泡排序，一趟从左到右比较相邻元素并交换后，可以确定？","options":{"A":"最大的元素被放到了最后","B":"最小的元素被放到了最前","C":"整个数组已经有序","D":"数组元素顺序不变"},"answer":"A","explain":"升序冒泡每趟把当前未排序部分的最大值“沉”到末尾。","tag":"加餐"},"x8_1":{"stem":"执行 `int a = 10; int *p = &a;` 后，`*p` 的值是？","options":{"A":"a 的地址","B":"10","C":"p 的地址","D":"编译错误"},"answer":"B","explain":"`*p` 是解引用，取得 p 指向的变量 a 的值 10。","tag":"加餐"},"x8_2":{"stem":"执行 `int a[5]; int *p = a;` 后，`p + 1` 相对于 a 指向？","options":{"A":"下一个字节","B":"下一个 int 元素 a[1]","C":"数组末尾之后","D":"非法"},"answer":"B","explain":"指针加 1 移动一个所指类型的大小，即 sizeof(int) 字节，指向 a[1]。","tag":"加餐"},"x8_3":{"stem":"执行 `int a[5] = {1, 2, 3, 4, 5}; int *p = a + 4;` 后，`p - a` 的值是？","options":{"A":"1","B":"4","C":"16","D":"20"},"answer":"B","explain":"指针相减得到的是两个指针之间相差的元素个数：4。","tag":"加餐"},"x8_4":{"stem":"`int *q[5];` 和 `int (*p)[5];` 分别是什么？","options":{"A":"指针数组、数组指针","B":"数组指针、指针数组","C":"都是指针数组","D":"都是数组指针"},"answer":"A","explain":"`int *q[5]` 中 q 先和 [] 结合，是 5 个 int* 的指针数组；`int (*p)[5]` 中 p 是指向含 5 个 int 数组的数组指针。","tag":"加餐"},"x8_5":{"stem":"`const char *s = \"hello\";` 中 s 是？","options":{"A":"存放 \"hello\" 的字符数组","B":"指向字符串字面量首字符的指针","C":"可以修改内容的字符串变量","D":"字符常量"},"answer":"B","explain":"s 是指针，指向只读的字符串字面量首字符 'h'。","tag":"加餐"},"x8_6":{"stem":"函数 `void f(int a[])` 中，形参 a 实际上是？","options":{"A":"整个数组的拷贝","B":"指向数组首元素的指针","C":"数组长度","D":"语法错误"},"answer":"B","explain":"数组作为函数参数时退化为指针，`int a[]` 等价于 `int *a`。","tag":"加餐"},"x9_1":{"stem":"`char s[] = \"abc\";` 在内存中占几个字节？","options":{"A":"3","B":"4","C":"5","D":"6"},"answer":"B","explain":"字符串字面量末尾自动加 '\\0'，'a' 'b' 'c' '\\0' 共 4 字节。","tag":"加餐"},"x9_2":{"stem":"`strlen(\"a\\0b\")` 的值是？","options":{"A":"1","B":"3","C":"4","D":"0"},"answer":"A","explain":"strlen 数到第一个 '\\0' 为止，'a' 后遇到 '\\0' 停止，长度 1。","tag":"加餐"},"x9_3":{"stem":"在 ASCII 环境中，`strcmp(\"abc\", \"abd\")` 的返回值应如何判断？","options":{"A":"大于 0","B":"等于 0","C":"小于 0","D":"一定等于 -1"},"answer":"C","explain":"前两个字符相同，'c' < 'd'，所以 “abc” 小于 “abd”，返回负值（不一定是 -1）。","tag":"加餐"},"x9_4":{"stem":"`const char *p = \"hello\";` 则 `*(p + 1)` 是？","options":{"A":"'h'","B":"'e'","C":"'l'","D":"\"llo\""},"answer":"B","explain":"p 指向 'h'，p+1 指向 'e'，解引用得 'e'。","tag":"加餐"},"x9_5":{"stem":"`isalpha('5')` 的返回值是？","options":{"A":"0","B":"非 0","C":"1","D":"未定义"},"answer":"A","explain":"'5' 是数字不是字母，isalpha 返回 0。","tag":"加餐"},"x9_6":{"stem":"`atoi(\"12abc\")` 的值是？","options":{"A":"12","B":"0","C":"123","D":"未定义"},"answer":"A","explain":"atoi 从开头解析连续数字 12，遇到 'a' 停止。","tag":"加餐"},"x9_7":{"stem":"执行 `char s[5]; strncpy(s, \"abcdef\", 3);` 后，s 中是否一定以 '\\0' 结尾？","options":{"A":"一定","B":"不一定","C":"一定没有","D":"编译错误"},"answer":"B","explain":"strncpy 当源字符串长度 ≥ n 时不自动补 '\\0'，需要手动补；只有源长度小于 n 时才会补 '\\0'。","tag":"加餐"},"x10_1":{"stem":"通过结构体指针变量 p 访问其成员 x，正确写法是？","options":{"A":"p.x","B":"p->x","C":"p::x","D":"p[x]"},"answer":"B","explain":"结构体指针用 `->` 访问成员，等价于 `(*p).x`；普通结构体变量才用 `.`。","tag":"加餐"},"x10_2":{"stem":"`typedef struct Node { int data; struct Node *next; } Node;` 中成员 next 的类型是？","options":{"A":"Node","B":"struct Node *","C":"struct Node","D":"int *"},"answer":"B","explain":"next 是指向同类型结构体的指针，写成 `struct Node *`；`Node *` 也是等价别名。","tag":"加餐"},"x10_3":{"stem":"用 malloc 分配的内存，正确释放方式是？","options":{"A":"delete p;","B":"free(p);","C":"remove(p);","D":"程序结束自动释放，不用管"},"answer":"B","explain":"malloc 必须与 free 配对；delete 是 C++ 的。","tag":"加餐"},"x10_4":{"stem":"关于 union（共用体），下列说法正确的是？","options":{"A":"所有成员共享同一块内存，大小等于最大成员","B":"每个成员各占独立内存","C":"只能包含 int 成员","D":"不能作为结构体成员"},"answer":"A","explain":"union 的成员共享同一块存储空间，大小取最大成员的大小；同一时刻只能安全使用一个成员。","tag":"加餐"},"x10_5":{"stem":"`enum Color { RED, GREEN = 5, BLUE };` 中 BLUE 的值是？","options":{"A":"2","B":"5","C":"6","D":"0"},"answer":"C","explain":"枚举默认从 0 开始依次递增，GREEN 显式赋值为 5，所以 BLUE = 6。","tag":"加餐"},"x10_6":{"stem":"`struct S { char c; int i; };`（int 对齐 4 字节）在常见平台上 `sizeof(struct S)` 通常是？","options":{"A":"5","B":"8","C":"4","D":"6"},"answer":"B","explain":"char 占 1 字节，之后为了 int 对齐会填充 3 字节，再加 int 4 字节，共 8 字节。","tag":"加餐"},"x10_7":{"stem":"已有单链表头指针 head，要在表头插入新结点 p（p->next 待设置），正确语句是？","options":{"A":"head = p; p->next = head;","B":"p->next = head; head = p;","C":"p->next = head->next; head = p;","D":"head->next = p; p->next = NULL;"},"answer":"B","explain":"先让新结点指向原来的表头，再更新 head；顺序反了会把原链表丢掉。","tag":"加餐"},"x10_8":{"stem":"下列哪条声明定义了一个指向函数的指针，该函数接收两个 int 并返回 int？","options":{"A":"int (*fp)(int, int);","B":"int *fp(int, int);","C":"int fp(int, int);","D":"int (*fp(int, int));"},"answer":"A","explain":"`(*fp)` 表示 fp 是指针，后面的 `(int, int)` 是参数表，最前面的 int 是返回类型。","tag":"加餐"},"x10_9":{"stem":"用 qsort 对 int 数组升序排序，比较函数 cmp 的正确写法是？","options":{"A":"int cmp(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }","B":"int cmp(int a, int b) { return a - b; }","C":"int cmp(const void *a, const void *b) { return *(int *)a; }","D":"void cmp(const void *a, const void *b) { return a - b; }"},"answer":"A","explain":"qsort 的比较函数签名固定为 `int cmp(const void *, const void *)`，先转成 `const int *` 再解引用相减。","tag":"加餐"},"x10_10":{"stem":"要删除单链表中 p 的后继结点（q = p->next），且保证不丢链，正确语句是？","options":{"A":"free(q); p->next = q->next;","B":"p->next = q; free(q);","C":"p->next = q->next; free(q);","D":"free(p->next); p->next = NULL;"},"answer":"C","explain":"先用 `p->next = q->next` 把链表接上，再 free(q)；顺序反了会访问已释放内存。","tag":"加餐"},"x10_11":{"stem":"执行 `int *p = (int *)malloc(4 * sizeof(int));` 后，使用 p 前最应该做的是？","options":{"A":"检查 p 是否为 NULL","B":"free(p)","C":"把 p 置 NULL","D":"重新声明 p"},"answer":"A","explain":"malloc 失败返回 NULL，使用前必须判空，否则解引用空指针会崩溃。","tag":"加餐"},"x10_12":{"stem":"用栈判断括号串是否匹配，扫描到右括号时若栈为空，说明？","options":{"A":"右括号多余，不匹配","B":"一定匹配","C":"需要继续扫描","D":"编译错误"},"answer":"A","explain":"栈空时遇到右括号，说明没有左括号与它配对，直接判定不匹配。","tag":"加餐"}}};
+/* ================= C 语言农场 · 星露谷风自学闯关 ================= */
+
+/* ---------- 基础工具 ---------- */
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function md(s) {
+  s = String(s == null ? '' : s);
+  const codes = [];
+  s = s.replace(/```(\w*)\r?\n?([\s\S]*?)```/g, (m, lang, code) => {
+    codes.push('<pre><code>' + esc(code.replace(/\n$/, '')) + '</code></pre>');
+    return '\u0001' + (codes.length - 1) + '\u0001';
+  });
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\n/g, '<br>');
+  s = s.replace(/\u0001(\d+)\u0001/g, (m, i) => codes[+i]);
+  return s;
+}
+
+function plainText(s) {
+  return String(s || '').replace(/```[\s\S]*?```/g, ' [代码] ').replace(/`/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function todayStr() { return fmtDay(new Date()); }
+function fmtDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const DAY = 24 * 60 * 60 * 1000;
+
+/* ---------- 农场像素画 ---------- */
+const HERO_SVG = (() => {
+  let fence = '';
+  for (let x = 300; x < 640; x += 26) {
+    fence += `<rect x="${x}" y="152" width="6" height="30" fill="#e6c594"/><rect x="${x}" y="156" width="6" height="3" fill="#c9a06b"/><rect x="${x+2}" y="148" width="2" height="4" fill="#e6c594"/>`;
+  }
+  let rail = `<rect x="300" y="162" width="340" height="4" fill="#c9a06b"/><rect x="300" y="176" width="340" height="4" fill="#c9a06b"/>`;
+  let crops = '';
+  for (let row = 0; row < 2; row++) {
+    for (let x = 14; x < 620; x += 30) {
+      const y = 200 + row * 20;
+      crops += `<rect x="${x}" y="${y}" width="12" height="12" fill="#3f8f2f"/><rect x="${x+3}" y="${y-6}" width="6" height="7" fill="${row ? '#ffd95e' : '#ff9d3c'}"/><rect x="${x}" y="${y+12}" width="12" height="4" fill="#4a7a2a"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs>
+    <rect width="640" height="240" fill="url(#skyg)"/>
+    <g fill="#ffe066"><rect x="576" y="14" width="24" height="44"/><rect x="564" y="24" width="48" height="24"/><rect x="570" y="18" width="36" height="36"/></g>
+    <g fill="#ffffff" opacity="0.95">
+      <g class="cloud"><rect x="60" y="30" width="70" height="14"/><rect x="72" y="18" width="44" height="14"/><rect x="46" y="42" width="98" height="12"/></g>
+      <g class="cloud cloud2"><rect x="330" y="46" width="56" height="12"/><rect x="342" y="36" width="32" height="12"/><rect x="318" y="56" width="80" height="10"/></g>
+    </g>
+    <path d="M0,150 Q100,88 220,148 T440,140 T640,150 L640,240 L0,240 Z" fill="#8fd36a"/>
+    <path d="M0,168 Q160,118 320,168 T640,162 L640,240 L0,240 Z" fill="#6cbf4a"/>
+    <rect x="0" y="182" width="640" height="58" fill="#5aad3c"/>
+    ${fence}${rail}
+    <polygon points="392,124 442,84 492,124" fill="#a8382f"/>
+    <rect x="398" y="122" width="88" height="56" fill="#c9413a"/>
+    <rect x="392" y="120" width="100" height="8" fill="#8c2f2c"/>
+    <rect x="426" y="142" width="26" height="36" fill="#f6e7c1"/>
+    <rect x="438" y="142" width="4" height="36" fill="#8a5a2b"/>
+    <rect x="408" y="132" width="12" height="12" fill="#ffe066"/>
+    <rect x="462" y="132" width="12" height="12" fill="#ffe066"/>
+    <rect x="398" y="174" width="88" height="4" fill="#7a4a21"/>
+    <rect x="502" y="112" width="26" height="68" fill="#d9d2c5"/>
+    <rect x="502" y="112" width="26" height="8" fill="#b8b0a0"/>
+    <polygon points="498,112 515,94 532,112" fill="#8c2f2c"/>
+    <rect x="586" y="126" width="12" height="54" fill="#7a4a21"/>
+    <rect x="566" y="94" width="52" height="42" fill="#3f8f2f"/>
+    <rect x="558" y="106" width="68" height="22" fill="#3f8f2f"/>
+    <rect x="576" y="86" width="32" height="10" fill="#4fa83f"/>
+    <g>
+      <rect x="296" y="176" width="18" height="12" fill="#ffffff"/>
+      <rect x="312" y="170" width="10" height="10" fill="#ffffff"/>
+      <rect x="312" y="166" width="8" height="5" fill="#d9534f"/>
+      <rect x="322" y="174" width="6" height="4" fill="#f5a623"/>
+      <rect x="300" y="188" width="3" height="6" fill="#f5a623"/>
+      <rect x="308" y="188" width="3" height="6" fill="#f5a623"/>
+    </g>
+    ${crops}
+  </svg>`;
+})();
+
+/* ---------- 存档 ---------- */
+const SAVE_KEY = 'clanguage_farm_v1';
+function defaultSave() {
+  return { xp: 0, streak: 0, lastDay: '', sound: true, cardsDone: {}, progress: {}, wrong: {}, badges: {},
+    stats: { answered: 0, correct: 0, comboMax: 0, reviewCorrect: 0, perfects: 0 } };
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultSave();
+    const s = JSON.parse(raw);
+    const d = defaultSave();
+    const out = Object.assign(d, s);
+    out.stats = Object.assign(d.stats, s.stats || {});
+    return out;
+  } catch (e) { return defaultSave(); }
+}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+
+let S = loadSave();
+let view = { name: 'home' };
+let session = null;
+let timerId = null;
+let lastRenderKey = '';
+
+/* ---------- 等级 / 徽章 ---------- */
+const LV_XP = [0, 80, 200, 380, 600, 900, 1300, 1800, 2400, 3200, 4200];
+const LV_NAME = ['新手农夫', '播种学徒', '浇水能手', '除草专家', '丰收达人', '谷仓管家', '农场主', '金牌农夫', '田园大师', '传奇农夫'];
+function levelInfo(xp) {
+  let lv = 0;
+  for (let i = 0; i < LV_XP.length; i++) if (xp >= LV_XP[i]) lv = i;
+  const cur = LV_XP[lv], next = LV_XP[lv + 1] || null;
+  return { lv: lv + 1, name: LV_NAME[lv], cur, next, pct: next ? Math.min(100, Math.round((xp - cur) / (next - cur) * 100)) : 100 };
+}
+
+const BADGES = [
+  { id: 'first', icon: '🌱', name: '第一颗种子', desc: '答对第一道题', test: s => s.stats.correct >= 1 },
+  { id: 'combo5', icon: '🔥', name: '连击达人', desc: '单次练习连击达到 5', test: s => s.stats.comboMax >= 5 },
+  { id: 'combo10', icon: '⚡', name: '势不可挡', desc: '单次练习连击达到 10', test: s => s.stats.comboMax >= 10 },
+  { id: 'boss1', icon: '👑', name: '初战告捷', desc: '首次击败 Boss', test: s => DATA.chapters.some(c => s.progress[c.id] && s.progress[c.id].bossWon) },
+  { id: 'ch1', icon: '🏡', name: '开垦成功', desc: '通关第 1 章', test: s => s.progress.ch1 && s.progress.ch1.bossWon },
+  { id: 'half', icon: '🌈', name: '半程丰收', desc: '通关前 5 章', test: s => ['ch1', 'ch2', 'ch3', 'ch4', 'ch5'].every(id => s.progress[id] && s.progress[id].bossWon) },
+  { id: 'all', icon: '🏆', name: '农场主', desc: '通关全部 10 章', test: s => DATA.chapters.every(c => s.progress[c.id] && s.progress[c.id].bossWon) },
+  { id: 'q100', icon: '💯', name: '百题斩', desc: '累计答对 100 题', test: s => s.stats.correct >= 100 },
+  { id: 'star30', icon: '⭐', name: '三星收藏家', desc: '累计获得 30 颗星', test: s => totalStars() >= 30 },
+  { id: 'perfect', icon: '✨', name: '全对通关', desc: '某次练习全部答对', test: s => s.stats.perfects >= 1 },
+  { id: 'review5', icon: '📒', name: '错题克星', desc: '复习答对 5 道错题', test: s => s.stats.reviewCorrect >= 5 },
+  { id: 'wrongzero', icon: '🧹', name: '错题清零', desc: '复习答对过错题，且错题本已清空', test: s => s.stats.reviewCorrect >= 1 && Object.keys(s.wrong).length === 0 },
+  { id: 'daily3', icon: '🗓️', name: '早起农夫', desc: '连续 3 天学习', test: s => (s.streak || 0) >= 3 },
+];
+
+/* ---------- 音效 ---------- */
+let actx = null;
+function beep(freq, dur, type, vol, delay) {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'square'; o.frequency.value = freq;
+    const v = vol || 0.05;
+    const t = actx.currentTime + (delay || 0);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { }
+}
+function sfxCorrect() { beep(660, 0.08); beep(880, 0.1, 'square', 0.05, 0.07); }
+function sfxWrong() { beep(180, 0.2, 'sawtooth', 0.05); beep(120, 0.2, 'sawtooth', 0.04, 0.08); }
+function sfxWin() { [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 'square', 0.05, i * 0.11)); }
+function sfxLevel() { [784, 988, 1175, 1568].forEach((f, i) => beep(f, 0.12, 'triangle', 0.06, i * 0.08)); }
+function sfxBadge() { [880, 1175, 1319].forEach((f, i) => beep(f, 0.1, 'triangle', 0.05, i * 0.07)); }
+
+/* ---------- 进度辅助 ---------- */
+function getCh(id) { return DATA.chapters.find(c => c.id === id); }
+function chapterUnlocked(i) {
+  if (i <= 0) return true;
+  const prev = DATA.chapters[i - 1];
+  const p = S.progress[prev.id];
+  return !!(p && p.bossWon);
+}
+function getProg(chId) {
+  if (!S.progress[chId]) S.progress[chId] = { levels: {}, bossWon: false };
+  return S.progress[chId];
+}
+function totalStars() {
+  let n = 0;
+  DATA.chapters.forEach(c => {
+    c.levels.forEach(l => {
+      const p = S.progress[c.id] && S.progress[c.id].levels[l.id];
+      if (p) n += p.best || 0;
+    });
+  });
+  return n;
+}
+function chapterStatus(ch) {
+  const i = DATA.chapters.indexOf(ch);
+  const prog = S.progress[ch.id] || { levels: {}, bossWon: false };
+  const practices = ch.levels.filter(l => l.type === 'practice');
+  let stars = 0, done = 0;
+  practices.forEach(l => {
+    const p = prog.levels[l.id];
+    if (p) { if (p.done) done++; stars += p.best || 0; }
+  });
+  return { unlocked: chapterUnlocked(i), cardsDone: !!S.cardsDone[ch.id], bossWon: !!prog.bossWon, done, total: practices.length, stars, maxStars: practices.length * 3 };
+}
+function dueCount() { return Object.keys(S.wrong).filter(id => S.wrong[id].due <= Date.now()).length; }
+function nextChapter() {
+  for (let i = 0; i < DATA.chapters.length; i++) {
+    if (!chapterUnlocked(i)) continue;
+    const p = S.progress[DATA.chapters[i].id];
+    if (!(p && p.bossWon)) return DATA.chapters[i];
+  }
+  return null;
+}
+function levelUnlocked(ch, lvIdx) {
+  const i = DATA.chapters.indexOf(ch);
+  if (!chapterUnlocked(i)) return false;
+  const lv = ch.levels[lvIdx];
+  if (lv.type === 'boss') {
+    const prog = S.progress[ch.id] || { levels: {} };
+    return ch.levels.filter(l => l.type === 'practice').every(l => prog.levels[l.id] && prog.levels[l.id].done);
+  }
+  return true;
+}
+function starsFor(acc) { return acc >= 1 ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0; }
+function starStr(n, max) { return '★'.repeat(n) + '☆'.repeat(Math.max(0, max - n)); }
+
+function addXP(n) {
+  if (n <= 0) return;
+  const before = levelInfo(S.xp).lv;
+  S.xp += n;
+  const after = levelInfo(S.xp).lv;
+  if (after > before) { toast('🎉 升级啦！Lv.' + after + ' ' + levelInfo(S.xp).name); sfxLevel(); }
+  save();
+}
+function touchDay() {
+  const t = todayStr();
+  if (S.lastDay === t) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  S.streak = (S.lastDay === fmtDay(y)) ? (S.streak || 0) + 1 : 1;
+  S.lastDay = t;
+}
+function checkBadges() {
+  BADGES.forEach(b => {
+    if (!S.badges[b.id] && b.test(S)) {
+      S.badges[b.id] = true;
+      toast('🏆 成就解锁：' + b.name);
+      sfxBadge();
+    }
+  });
+}
+function toast(msg, cls) {
+  const box = document.getElementById('toasts');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (cls ? ' ' + cls : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; setTimeout(() => el.remove(), 450); }, 2600);
+}
+
+/* ---------- 顶部栏 ---------- */
+function topbar() {
+  const li = levelInfo(S.xp);
+  const due = dueCount();
+  return `<div class="topbar">
+    <div class="logo" onclick="goHome()">🐔 C 语言农场</div>
+    <div class="lvbadge">Lv.${li.lv} ${li.name}</div>
+    <div class="xpwrap"><div class="xpbar"><div class="xpfill" style="width:${li.pct}%"></div></div><div class="xptext">${S.xp} XP${li.next ? ' / ' + li.next : ' · 满级'}</div></div>
+    <div class="streak" title="连续学习天数">🔥 ${S.streak || 0} 天</div>
+    <button class="iconbtn" onclick="openReview()">📒 错题本${due ? `<span class="badge-dot">${due}</span>` : ''}</button>
+    <button class="iconbtn" onclick="openBadges()">🏆 成就</button>
+    <button class="iconbtn" onclick="toggleSound()">${S.sound ? '🔊' : '🔇'}</button>
+    <button class="iconbtn" onclick="resetSave()" title="清空进度">↺</button>
+  </div>`;
+}
+
+/* ---------- 首页 ---------- */
+function chCard(c, i) {
+  const st = chapterStatus(c);
+  return `<div class="ch-card ${st.unlocked ? '' : 'locked'} ${st.bossWon ? 'cleared' : ''}" onclick="${st.unlocked ? `openChapter('${c.id}')` : 'lockedToast()'}">
+    <div class="ch-head"><span class="ch-icon">${st.unlocked ? c.icon : '🔒'}</span><span class="ch-no">第 ${i + 1} 章</span>${st.bossWon ? '<span class="ch-crown">👑</span>' : ''}</div>
+    <div class="ch-title">${c.title}</div>
+    <div class="ch-sub">${c.subtitle}</div>
+    <div class="stars">${starStr(st.stars, st.maxStars)}<span class="star-num">${st.stars}/${st.maxStars}</span></div>
+    <div class="ch-foot">${st.unlocked ? (st.bossWon ? '✅ 已通关' : (st.cardsDone ? '▶ 继续闯关' : '📖 开始学习')) : '先击败上一章 Boss'}</div>
+  </div>`;
+}
+
+function renderHome() {
+  const due = dueCount();
+  const nc = nextChapter();
+  const wrongTotal = Object.keys(S.wrong).length;
+  return `${topbar()}
+  <div class="wrap">
+    <div class="hero">${HERO_SVG}
+      <div class="hero-content">
+        <div class="hero-kicker">星露谷风 · C 语言自学闯关</div>
+        <h1>C 语言农场</h1>
+        <p class="hero-sub">把课件种成庄稼，把错题养成经验。<br>十块田地，从 Hello World 一路种到链表巨龙。</p>
+        <div class="hero-btns">
+          <button class="btn gold" onclick="${nc ? `openChapter('${nc.id}')` : `openChapter('ch1')`}">▶ ${nc ? '继续冒险 · ' + nc.title : '开始第一章'}</button>
+          ${due > 0 ? `<button class="btn" onclick="startReview('due')">📒 今日复习 ${due} 题</button>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="home-cols">
+      <div class="panel">
+        <div class="ptitle">📋 今日任务</div>
+        <div class="taskgrid">
+          <div class="task"><div class="tk-icon">📒</div><div class="tk-title">错题复习</div><div class="tk-desc">${due > 0 ? `今天有 <b>${due}</b> 道到期错题，趁热打铁！` : '今天没有到期错题。答错的题会在 1 天后进入复习队列。'}</div>${due > 0 ? `<button class="btn small" onclick="startReview('due')">开始复习</button>` : `<button class="btn small ghost" onclick="openReview()">打开错题本</button>`}</div>
+          <div class="task"><div class="tk-icon">🎯</div><div class="tk-title">继续闯关</div><div class="tk-desc">${nc ? `下一站：第 ${DATA.chapters.indexOf(nc) + 1} 章「${nc.title}」` : '全部章节已通关，可以刷三星或复习错题！'}</div>${nc ? `<button class="btn small" onclick="openChapter('${nc.id}')">进入章节</button>` : `<button class="btn small ghost" onclick="goHome()">休息一下</button>`}</div>
+          <div class="task"><div class="tk-icon">📊</div><div class="tk-title">学习记录</div><div class="tk-desc">累计答对 <b>${S.stats.correct}</b> / ${S.stats.answered} 题 · 错题本 <b>${wrongTotal}</b> 题 · 星星 <b>${totalStars()}</b> 颗</div><div class="tk-desc">最高连击 <b>${S.stats.comboMax || 0}</b> · 成就 <b>${Object.keys(S.badges).length}/${BADGES.length}</b></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ptitle">🗺️ 农场地图</div>
+        <div class="chgrid">${DATA.chapters.map((c, i) => chCard(c, i)).join('')}</div>
+      </div>
+      <div class="panel">
+        <div class="ptitle">💾 存档管理</div>
+        <div class="savegrid">
+          <button class="btn small" onclick="exportSave()">📤 导出存档</button>
+          <button class="btn small ghost" onclick="pickImport()">📥 导入存档</button>
+          <button class="btn small red" onclick="resetSave()">↺ 清空进度</button>
+        </div>
+        <p style="font-size:12.5px;color:#6b5233;margin:8px 0 0">进度只存在这台设备的浏览器里，不上传网络。换设备 / 换浏览器 / 清理缓存前先导出存档；导入会覆盖当前进度。手机端导出后可在“下载”里找到 .json 文件，传到另一台设备再用导入选中即可。</p>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importSave(event)">
+      </div>
+    </div>
+    <div class="footnote">每章路线：📖 知识卡 → ✏️ 练习（60% 过关）→ 👑 Boss 战（3 颗心，击败后解锁下一章）</div>
+  </div>`;
+}
+
+/* ---------- 章节页 ---------- */
+function renderChapter(chId) {
+  const ch = getCh(chId);
+  if (!ch) return renderHome();
+  const idx = DATA.chapters.indexOf(ch);
+  const unlocked = chapterUnlocked(idx);
+  const prog = S.progress[chId] || { levels: {}, bossWon: false };
+  const cardsDone = !!S.cardsDone[chId];
+  const cardsN = ch.cards.length;
+
+  let rows = '';
+  // cards row
+  rows += `<div class="lv-row">
+    <div class="lv-icon">📖</div>
+    <div class="lv-info"><div class="lv-title">知识卡 · ${cardsN} 张</div><div class="lv-meta">${cardsDone ? '✅ 已读完（+5 XP）' : '先看知识卡，再去刷题，事半功倍'}</div></div>
+    <div class="lv-right"><button class="btn small ${cardsDone ? 'ghost' : ''}" onclick="openCards('${ch.id}',0)">${cardsDone ? '再读一遍' : '开始阅读'}</button></div>
+  </div>`;
+
+  ch.levels.forEach((lv, li) => {
+    const lu = levelUnlocked(ch, li);
+    const isBoss = lv.type === 'boss';
+    const p = prog.levels[lv.id];
+    let meta, right;
+    if (isBoss) {
+      meta = `8 题 · 3 颗心 · 每题 45 秒 · ${prog.bossWon ? '👑 已击败' : '击败后解锁下一章'}`;
+      right = `<span class="stars">${prog.bossWon ? '★★★' : '☆☆☆'}</span><button class="btn small ${prog.bossWon ? 'ghost' : 'red'}" ${lu ? '' : 'disabled'} onclick="startLevel('${ch.id}',${li})">${lu ? (prog.bossWon ? '再战一次' : '挑战 Boss') : '🔒 先完成练习'}</button>`;
+    } else {
+      meta = `${lv.qids.length} 题 · 60% 过关 · 满分三星`;
+      const best = p && p.done ? p.best : 0;
+      right = `<span class="stars">${best ? '★'.repeat(best) + '☆'.repeat(3 - best) : '☆☆☆'}</span><button class="btn small ${best ? 'ghost' : ''}" ${lu ? '' : 'disabled'} onclick="startLevel('${ch.id}',${li})">${best ? '再练一次' : '开始练习'}</button>`;
+    }
+    rows += `<div class="lv-row ${lu ? '' : 'locked'}">
+      <div class="lv-icon">${isBoss ? '👑' : '✏️'}</div>
+      <div class="lv-info"><div class="lv-title">${lv.title}</div><div class="lv-meta">${meta}</div></div>
+      <div class="lv-right">${right}</div>
+    </div>`;
+  });
+
+  return `${topbar()}
+  <div class="wrap narrow">
+    <div class="crumb"><button class="btn ghost small" onclick="goHome()">← 返回农场</button><span>第 ${idx + 1} 章 / 共 ${DATA.chapters.length} 章</span></div>
+    <div class="panel">
+      <div class="ch-head-panel">
+        <div class="ch-bigicon">${unlocked ? ch.icon : '🔒'}</div>
+        <div class="ch-headtext">
+          <h2>${ch.title}</h2>
+          <div class="sub">${ch.subtitle}</div>
+          <div class="ch-files">对应课件：${ch.files}</div>
+        </div>
+      </div>
+      <p style="margin-bottom:12px">${ch.intro}</p>
+      ${unlocked ? '' : '<p style="color:#8c2f2c;font-weight:700">🔒 这一章还没解锁：先击败上一章的 Boss。</p>'}
+      ${rows}
+    </div>
+  </div>`;
+}
+
+/* ---------- 知识卡 ---------- */
+function renderCards(chId, idx) {
+  const ch = getCh(chId);
+  if (!ch) return renderHome();
+  const cards = ch.cards;
+  const i = Math.max(0, Math.min(cards.length - 1, idx || 0));
+  const c = cards[i];
+  return `${topbar()}
+  <div class="wrap narrow">
+    <div class="crumb"><button class="btn ghost small" onclick="openChapter('${chId}')">← 返回章节</button><span>${ch.icon} ${ch.title} · 知识卡 ${i + 1}/${cards.length}</span></div>
+    <div class="cardpaper">
+      <div class="card-kicker">📖 知识卡</div>
+      <h2 class="card-title">${c.title}</h2>
+      <div class="card-html">${c.html}</div>
+      ${c.code ? `<pre><code>${esc(c.code)}</code></pre>` : ''}
+      ${c.note ? `<div class="note"><b>💡 考点提示：</b>${c.note}</div>` : ''}
+    </div>
+    <div class="cardnav">
+      <div class="dots">${cards.map((_, k) => `<span class="dot ${k === i ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="cardnav-btns">
+        ${i > 0 ? `<button class="btn ghost" onclick="openCards('${chId}',${i - 1})">← 上一张</button>` : ''}
+        ${i < cards.length - 1 ? `<button class="btn" onclick="openCards('${chId}',${i + 1})">下一张 →</button>` : `<button class="btn gold" onclick="finishCards('${chId}')">✓ 我记住啦</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 做题 ---------- */
+function bossBar() {
+  const s = session;
+  const ch = s.chId ? getCh(s.chId) : null;
+  const name = ch ? ch.boss : 'Boss';
+  const emoji = ch && ch.bossIcon ? ch.bossIcon : '👾';
+  return `<div class="bossbar">
+    <span class="bossemoji">${emoji}</span>
+    <div class="bossinfo">
+      <div class="bossname">${name}<span class="bosshp-text">HP ${s.boss.hp}/${s.boss.maxHp}</span></div>
+      <div class="bosshp"><div style="width:${Math.max(0, s.boss.hp) / s.boss.maxHp * 100}%"></div></div>
+    </div>
+    <div class="timer" id="timerBox">⏱ <span id="timerText">${s.timeLeft}</span>s</div>
+  </div>`;
+}
+
+function renderQuiz() {
+  const s = session;
+  if (!s) return renderHome();
+  const q = DATA.questions[s.qids[s.idx]];
+  const ch = s.chId ? getCh(s.chId) : null;
+  const lv = ch ? ch.levels[s.lvIdx] : null;
+  const done = s.answered;
+  const title = ch ? `${ch.icon} ${ch.title} · ${lv.title}` : '📒 错题复习';
+  const opts = 'ABCD'.split('').map((L, i) => {
+    let cls = 'opt';
+    if (done) {
+      if (L === q.answer) cls += ' correct';
+      else if (L === s.lastChosen) cls += ' wrong';
+      else cls += ' dim';
+    }
+    return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="answer(${i})"><span class="letter">${L}</span><span class="opt-text">${md(q.options[L])}</span></button>`;
+  }).join('');
+
+  let fb = '';
+  if (done) {
+    const head = s.lastCorrect ? '✅ 答对了！' : (s.lastChosen ? '❌ 答错了，正确答案是 ' + q.answer : '⏰ 时间到，正确答案是 ' + q.answer);
+    fb = `<div class="feedback ${s.lastCorrect ? 'ok' : 'bad'}">
+      <div class="fb-head">${head}</div>
+      <div class="fb-explain">${md(q.explain)}</div>
+      <div class="fb-actions"><button class="btn" onclick="nextQ()">${s.idx >= s.qids.length - 1 ? '查看结果 →' : '下一题 →'}</button></div>
+    </div>`;
+  }
+
+  const tagCls = q.tag === '变式' ? 'v' : (q.tag === '加餐' ? 'x' : '');
+  const tagText = q.tag + (q.g ? ` · 第 ${q.g} 组` : '');
+
+  return `${topbar()}
+  <div class="wrap narrow">
+    <div class="quizhead">
+      <button class="btn ghost small" onclick="quitQuiz()">← 退出</button>
+      <div class="quiztitle">${title}</div>
+      <div class="quizprog">第 ${s.idx + 1} / ${s.qids.length} 题</div>
+    </div>
+    <div class="progline"><div class="progfill" style="width:${Math.round((s.idx + (done ? 1 : 0)) / s.qids.length * 100)}%"></div></div>
+    ${s.mode === 'boss' ? bossBar() : (s.mode === 'review' ? '<div class="reviewline">📒 错题复习 · 答对后按间隔安排下次复习</div>' : '')}
+    <div class="combo-line">${s.combo >= 2 ? `<span class="combo">🔥 连击 x${s.combo}</span>` : ''}${s.mode === 'boss' ? `<span class="hearts">${'❤️'.repeat(Math.max(0, s.boss.hearts))}${'🖤'.repeat(3 - Math.max(0, s.boss.hearts))}</span>` : ''}</div>
+    <div class="qcard">
+      <div class="qtag ${tagCls}">${tagText}</div>
+      <div class="qstem">${md(q.stem)}</div>
+      <div class="opts">${opts}</div>
+      ${fb}
+    </div>
+    <div class="kbdhint">键盘 A/B/C/D 或 1/2/3/4 作答 · 回车进入下一题</div>
+  </div>`;
+}
+
+/* ---------- 结果 ---------- */
+function renderResult(res) {
+  const isBoss = res.mode === 'boss';
+  const isReview = res.mode === 'review';
+  const ch = res.chId ? getCh(res.chId) : null;
+  let title = res.win ? '过关！' : '再接再厉';
+  let sub = '';
+  if (isBoss) {
+    title = res.win ? 'Boss 击败！' : '挑战失败';
+    sub = res.win ? (res.firstWin ? '新的田地已解锁，下一章在等你！' : '又赢了一次，手感越来越稳。') : '别灰心：Boss 有 3 颗心，答错扣一颗；先把知识卡和练习再过一遍。';
+  } else if (isReview) {
+    title = '复习完成！';
+    sub = '答对的错题会按 1 → 3 → 7 → 15 → 30 天的间隔安排下次复习。';
+  } else {
+    sub = res.win ? (res.stars === 3 ? '满分三星，漂亮！' : '过关了，再刷一次可以拿满三星。') : '60% 才过关，回去看看知识卡再来。';
+  }
+  const stars = res.win && !isReview ? `<div class="bigstars">${'★'.repeat(res.stars || 0)}${'☆'.repeat(3 - (res.stars || 0))}</div>` : '';
+
+  let btns = '';
+  if (isReview) {
+    btns = `<button class="btn gold" onclick="openReview()">回到错题本</button><button class="btn ghost" onclick="goHome()">回农场</button>`;
+  } else {
+    const next = res.chId ? DATA.chapters[DATA.chapters.indexOf(ch) + 1] : null;
+    btns = `<button class="btn" onclick="startLevel('${res.chId}',${res.lvIdx})">再来一次</button>
+      <button class="btn ghost" onclick="openChapter('${res.chId}')">返回章节</button>
+      ${isBoss && res.win && next ? `<button class="btn gold" onclick="openChapter('${next.id}')">下一章：${next.title} →</button>` : ''}
+      <button class="btn ghost" onclick="goHome()">回农场</button>`;
+  }
+
+  return `${topbar()}
+  <div class="wrap narrow">
+    <div class="result-panel">
+      <div class="stamp ${res.win ? 'win' : 'lose'}">${title}</div>
+      ${stars}
+      <div class="res-sub">${sub}</div>
+      <div class="res-stats">
+        <div class="res-stat"><div class="n">${res.correct}/${res.total}</div><div class="l">答对</div></div>
+        <div class="res-stat"><div class="n">${res.maxCombo}</div><div class="l">最高连击</div></div>
+        <div class="res-stat"><div class="n">+${res.xp}</div><div class="l">获得 XP</div></div>
+        ${!isReview && !isBoss ? `<div class="res-stat"><div class="n">${res.stars || 0}/3</div><div class="l">本关星级</div></div>` : ''}
+      </div>
+      <div class="res-btns">${btns}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 错题本 ---------- */
+function renderReview() {
+  const items = Object.keys(S.wrong).filter(id => DATA.questions[id]).map(id => ({ id, w: S.wrong[id], q: DATA.questions[id] }));
+  items.sort((a, b) => a.w.due - b.w.due);
+  const now = Date.now();
+  const due = items.filter(x => x.w.due <= now);
+  const list = items.map(x => {
+    const days = Math.ceil((x.w.due - now) / DAY);
+    const dueCls = x.w.due <= now ? 'due' : 'wait';
+    const dueText = x.w.due <= now ? '今天到期' : (days <= 1 ? '明天' : days + ' 天后');
+    const stage = Math.min(5, x.w.stage || 0);
+    return `<div class="wrong-item">
+      <div class="wi-main">
+        <div class="wi-stem">${esc(plainText(x.q.stem)).slice(0, 80)}</div>
+        <div class="wi-meta">${x.q.tag}${x.q.g ? ' · 第 ' + x.q.g + ' 组' : ''} · 错过 ${x.w.cnt || 1} 次 · 已复习 ${stage}/5 次</div>
+      </div>
+      <div class="wi-due ${dueCls}">${dueText}</div>
+    </div>`;
+  }).join('') || '<p style="color:#6b5233">错题本空空的——说明你答得不错！去闯关吧。</p>';
+
+  return `${topbar()}
+  <div class="wrap narrow">
+    <div class="crumb"><button class="btn ghost small" onclick="goHome()">← 返回农场</button><span>📒 错题本与间隔复习</span></div>
+    <div class="panel">
+      <div class="ptitle">📒 错题本（${items.length} 题 · 今天到期 ${due.length} 题）</div>
+      <p style="font-size:13.5px;color:#5c3a1e">答错的题会自动收进错题本，1 天后到期。复习时答对一次，下次复习间隔拉长为 1 → 3 → 7 → 15 → 30 天；连续答对 5 次自动移出错题本。</p>
+      <div class="res-btns" style="justify-content:flex-start;margin:10px 0 14px">
+        <button class="btn" ${due.length ? '' : 'disabled'} onclick="startReview('due')">📅 开始今日复习（${due.length}）</button>
+        <button class="btn ghost" ${items.length ? '' : 'disabled'} onclick="startReview('all')">🔁 全部错题重练（${items.length}）</button>
+      </div>
+      ${list}
+    </div>
+  </div>`;
+}
+
+/* ---------- 成就 ---------- */
+function renderBadges() {
+  const cards = BADGES.map(b => {
+    const got = !!S.badges[b.id];
+    return `<div class="badge ${got ? '' : 'locked'}">
+      <div class="b-icon">${got ? b.icon : '🔒'}</div>
+      <div class="b-name">${got ? b.name : '???'}</div>
+      <div class="b-desc">${b.desc}</div>
+    </div>`;
+  }).join('');
+  return `${topbar()}
+  <div class="wrap narrow">
+    <div class="crumb"><button class="btn ghost small" onclick="goHome()">← 返回农场</button><span>🏆 成就（${Object.keys(S.badges).length}/${BADGES.length}）</span></div>
+    <div class="panel">
+      <div class="ptitle">🏆 农场成就</div>
+      <div class="badgegrid">${cards}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 渲染与路由 ---------- */
+function render() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  clearTimer();
+  let html = '';
+  if (view.name === 'chapter') html = renderChapter(view.chId);
+  else if (view.name === 'cards') html = renderCards(view.chId, view.idx || 0);
+  else if (view.name === 'quiz') html = renderQuiz();
+  else if (view.name === 'result') html = renderResult(view.res);
+  else if (view.name === 'review') html = renderReview();
+  else if (view.name === 'badges') html = renderBadges();
+  else html = renderHome();
+  app.innerHTML = html;
+
+  const key = view.name + ':' + (view.chId || '') + ':' + (view.idx || 0) + ':' + (view.res ? (view.res.correct + '/' + view.res.total + '/' + view.res.win + '/' + view.res.mode) : '');
+  if (key !== lastRenderKey) { try { window.scrollTo(0, 0); } catch (e) { } lastRenderKey = key; }
+
+  if (view.name === 'quiz') { startTimer(); updateTimerUI(); }
+  setHash();
+}
+
+function setHash() {
+  let h = '#/';
+  if (view.name === 'chapter') h = '#/ch/' + view.chId;
+  else if (view.name === 'cards') h = '#/ch/' + view.chId + '/cards/' + (view.idx || 0);
+  else if (view.name === 'quiz') h = session && session.chId ? '#/ch/' + session.chId + '/level/' + session.lvIdx : '#/review';
+  else if (view.name === 'review') h = '#/review';
+  else if (view.name === 'badges') h = '#/badges';
+  try { history.replaceState(null, '', h); } catch (e) { }
+}
+
+/* ---------- 计时器 ---------- */
+function clearTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function startTimer() {
+  clearTimer();
+  const s = session;
+  if (!s || s.mode !== 'boss' || s.answered || s.bossDead) return;
+  timerId = setInterval(() => {
+    if (!session || session !== s || view.name !== 'quiz') { clearTimer(); return; }
+    s.timeLeft--;
+    updateTimerUI();
+    if (s.timeLeft <= 0) { clearTimer(); if (!s.answered) answer(-1); }
+  }, 1000);
+}
+function updateTimerUI() {
+  const s = session;
+  if (!s || s.mode !== 'boss') return;
+  const t = document.getElementById('timerText');
+  const box = document.getElementById('timerBox');
+  if (t) t.textContent = Math.max(0, s.timeLeft);
+  if (box) box.classList.toggle('low', s.timeLeft <= 10);
+}
+
+/* ---------- 导航动作 ---------- */
+function goHome() { view = { name: 'home' }; render(); }
+function openChapter(id) { const ch = getCh(id); if (!ch) return goHome(); view = { name: 'chapter', chId: id }; render(); }
+function openCards(chId, idx) { view = { name: 'cards', chId, idx: idx || 0 }; render(); }
+function openReview() { view = { name: 'review' }; render(); }
+function openBadges() { view = { name: 'badges' }; render(); }
+function lockedToast() { toast('🔒 先击败上一章的 Boss 才能解锁哦'); }
+function toggleSound() { S.sound = !S.sound; save(); render(); if (S.sound) sfxCorrect(); }
+function resetSave() {
+  if (!confirm('确定清空所有学习进度、错题本和成就吗？')) return;
+  localStorage.removeItem(SAVE_KEY);
+  S = defaultSave();
+  session = null; clearTimer();
+  view = { name: 'home' }; render();
+  toast('已重置，重新开始种田吧！');
+}
+function exportSave() {
+  try {
+    const payload = { app: 'C语言农场', version: 1, exportedAt: new Date().toISOString(), save: S };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'C语言农场_存档_' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('📤 存档已导出，去“下载”里找 json 文件', 'good');
+  } catch (e) { toast('导出失败：' + e.message, 'bad'); }
+}
+function pickImport() {
+  const el = document.getElementById('importFile');
+  if (el) { el.value = ''; el.click(); }
+}
+function importSave(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      const data = obj && obj.save ? obj.save : obj;
+      if (!data || typeof data !== 'object' || typeof data.xp !== 'number' || typeof data.progress !== 'object') {
+        throw new Error('不是有效的存档文件');
+      }
+      if (!confirm('导入存档会覆盖当前进度，确定继续吗？')) return;
+      const d = defaultSave();
+      S = Object.assign(d, data);
+      S.stats = Object.assign(defaultSave().stats, data.stats || {});
+      S.cardsDone = S.cardsDone || {}; S.progress = S.progress || {};
+      S.wrong = S.wrong || {}; S.badges = S.badges || {};
+      save();
+      session = null; clearTimer();
+      view = { name: 'home' }; render();
+      toast('📥 存档导入成功！', 'good');
+    } catch (e) { toast('导入失败：' + e.message, 'bad'); }
+  };
+  reader.readAsText(f);
+}
+function finishCards(chId) {
+  if (!S.cardsDone[chId]) {
+    S.cardsDone[chId] = true;
+    addXP(5);
+    toast('📖 知识卡读完 +5 XP');
+    touchDay();
+    checkBadges(); save();
+  }
+  openChapter(chId);
+}
+
+/* ---------- 做题动作 ---------- */
+function startLevel(chId, lvIdx) {
+  const ch = getCh(chId);
+  if (!ch) return;
+  if (!levelUnlocked(ch, lvIdx)) { toast('🔒 先完成本章前面的练习哦'); return; }
+  const lv = ch.levels[lvIdx];
+  let qids;
+  if (lv.type === 'boss') qids = shuffle(lv.pool).slice(0, 8);
+  else qids = lv.qids.slice();
+  session = {
+    chId, lvIdx, mode: lv.type, qids, idx: 0, correct: 0, wrongCount: 0, combo: 0, maxCombo: 0, xp: 0,
+    answered: false, lastChosen: null, lastCorrect: false, timeLeft: 45,
+    boss: lv.type === 'boss' ? { hp: 8, maxHp: 8, hearts: 3 } : null, bossDead: false
+  };
+  view = { name: 'quiz' }; render();
+}
+
+function startReview(kind) {
+  const all = Object.keys(S.wrong).filter(id => DATA.questions[id]);
+  let ids = kind === 'due' ? all.filter(id => S.wrong[id].due <= Date.now()) : all;
+  if (!ids.length) { toast('今天没有到期错题，去闯关吧！'); return; }
+  ids = shuffle(ids);
+  session = {
+    chId: null, lvIdx: null, mode: 'review', qids: ids, idx: 0, correct: 0, wrongCount: 0, combo: 0, maxCombo: 0, xp: 0,
+    answered: false, lastChosen: null, lastCorrect: false, timeLeft: 45, boss: null, bossDead: false
+  };
+  view = { name: 'quiz' }; render();
+}
+
+function answer(idx) {
+  const s = session;
+  if (!s || s.answered || view.name !== 'quiz') return;
+  const qid = s.qids[s.idx];
+  const q = DATA.questions[qid];
+  const chosen = idx < 0 ? null : 'ABCD'[idx];
+  const ok = chosen === q.answer;
+  s.answered = true;
+  clearTimer();
+  s.lastChosen = chosen;
+  s.lastCorrect = ok;
+  S.stats.answered++;
+
+  if (ok) {
+    s.correct++;
+    s.combo++;
+    s.maxCombo = Math.max(s.maxCombo, s.combo);
+    S.stats.comboMax = Math.max(S.stats.comboMax, s.combo);
+    S.stats.correct++;
+    const base = s.mode === 'boss' ? 15 : 10;
+    const bonus = Math.min(Math.floor(s.combo / 2) * 2, 10);
+    s.xp += base + bonus;
+    addXP(base + bonus);
+
+    const w = S.wrong[qid];
+    if (w) {
+      w.stage = (w.stage || 0) + 1;
+      const ivs = [1, 3, 7, 15, 30];
+      if (w.stage >= ivs.length) {
+        delete S.wrong[qid];
+        toast('🧹 已掌握，移出错题本', 'good');
+      } else {
+        w.iv = ivs[w.stage - 1];
+        w.due = Date.now() + w.iv * DAY;
+      }
+      if (s.mode === 'review') S.stats.reviewCorrect++;
+    }
+    if (s.mode === 'boss' && s.boss) s.boss.hp = Math.max(0, s.boss.hp - 1);
+    sfxCorrect();
+  } else {
+    s.combo = 0;
+    s.wrongCount++;
+    const w = S.wrong[qid] || { cnt: 0 };
+    w.cnt = (w.cnt || 0) + 1;
+    w.stage = 0;
+    w.iv = 1;
+    w.due = Date.now() + DAY;
+    S.wrong[qid] = w;
+    if (s.mode === 'boss' && s.boss) {
+      s.boss.hearts--;
+      if (s.boss.hearts <= 0) s.bossDead = true;
+    }
+    sfxWrong();
+  }
+  touchDay();
+  checkBadges();
+  save();
+  render();
+}
+
+function nextQ() {
+  const s = session;
+  if (!s || !s.answered) return;
+  if (s.mode === 'boss') {
+    if (s.bossDead) { finishSession(false); return; }
+    if (s.boss.hp <= 0 || s.idx >= s.qids.length - 1) { finishSession(true); return; }
+  } else if (s.idx >= s.qids.length - 1) {
+    finishSession(true);
+    return;
+  }
+  s.idx++;
+  s.answered = false;
+  s.lastChosen = null;
+  s.timeLeft = 45;
+  render();
+}
+
+function finishSession(win) {
+  const s = session;
+  clearTimer();
+  const total = s.qids.length;
+  const res = {
+    chId: s.chId, lvIdx: s.lvIdx, mode: s.mode, total,
+    correct: s.correct, wrong: s.wrongCount, maxCombo: s.maxCombo, xp: s.xp,
+    win, stars: 0, firstWin: false
+  };
+
+  if (s.mode === 'practice') {
+    const acc = s.correct / total;
+    res.stars = starsFor(acc);
+    res.win = res.stars >= 1;
+    const p = getProg(s.chId);
+    const lvId = getCh(s.chId).levels[s.lvIdx].id;
+    if (!p.levels[lvId]) p.levels[lvId] = { done: false, best: 0 };
+    if (res.win) {
+      p.levels[lvId].done = true;
+      p.levels[lvId].best = Math.max(p.levels[lvId].best || 0, res.stars);
+    }
+    if (s.correct === total) S.stats.perfects++;
+  } else if (s.mode === 'boss') {
+    const p = getProg(s.chId);
+    res.stars = win ? 3 : 0;
+    if (win && !p.bossWon) {
+      p.bossWon = true;
+      res.firstWin = true;
+      res.xp += 50;
+      addXP(50);
+      toast('👑 Boss 被击败！+50 XP', 'good');
+    }
+  }
+  checkBadges();
+  save();
+  view = { name: 'result', res };
+  render();
+  if (res.win) sfxWin();
+}
+
+function quitQuiz() {
+  const s = session;
+  clearTimer();
+  session = null;
+  if (s && s.chId) openChapter(s.chId); else openReview();
+}
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (view.name !== 'quiz' || !session) return;
+  const k = e.key.toLowerCase();
+  if (!session.answered) {
+    const map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+    if (k in map) { e.preventDefault(); answer(map[k]); }
+  } else if (k === 'enter') {
+    e.preventDefault(); nextQ();
+  }
+});
+
+/* ---------- 启动 ---------- */
+function routeFromHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const parts = h.split('/');
+  if (parts[0] === 'ch' && parts[1] && getCh(parts[1])) {
+    const chId = parts[1];
+    if (parts[2] === 'cards') { view = { name: 'cards', chId, idx: +(parts[3] || 0) }; render(); return; }
+    if (parts[2] === 'level') { startLevel(chId, +(parts[3] || 0)); return; }
+    view = { name: 'chapter', chId }; render(); return;
+  }
+  if (parts[0] === 'review') { view = { name: 'review' }; render(); return; }
+  if (parts[0] === 'badges') { view = { name: 'badges' }; render(); return; }
+  view = { name: 'home' }; render();
+}
+window.addEventListener('hashchange', routeFromHash);
+routeFromHash();
+
+/* ---------- 自检（仅 ?autotest 时触发） ---------- */
+if (location.search.indexOf('autotest') >= 0) {
+  setTimeout(() => {
+    try {
+      const out = {};
+      startLevel('ch1', 0);
+      let guard = 0;
+      while (view.name === 'quiz' && guard++ < 200) {
+        const q = DATA.questions[session.qids[session.idx]];
+        answer('ABCD'.indexOf(q.answer));
+        if (view.name === 'quiz') nextQ();
+      }
+      out.step1 = { view: view.name, xp: S.xp, res: view.res, prog: S.progress.ch1 };
+      // 加餐关
+      startLevel('ch1', 1);
+      guard = 0;
+      while (view.name === 'quiz' && guard++ < 200) {
+        const q = DATA.questions[session.qids[session.idx]];
+        answer('ABCD'.indexOf(q.answer));
+        if (view.name === 'quiz') nextQ();
+      }
+      out.step2 = { view: view.name, xp: S.xp };
+      // Boss：全部答对
+      startLevel('ch1', 2);
+      guard = 0;
+      while (view.name === 'quiz' && guard++ < 200) {
+        const q = DATA.questions[session.qids[session.idx]];
+        answer('ABCD'.indexOf(q.answer));
+        if (view.name === 'quiz') nextQ();
+      }
+      out.step3 = { view: view.name, xp: S.xp, res: view.res, prog: S.progress.ch1, badges: Object.keys(S.badges) };
+      // 错题流程：故意答错一题
+      startLevel('ch2', 0);
+      const q0 = DATA.questions[session.qids[0]];
+      const wrongLetter = q0.answer === 'A' ? 1 : 0;
+      answer(wrongLetter);
+      out.step4 = { wrongKeys: Object.keys(S.wrong), combo: session.combo, stats: S.stats };
+      // 错题复习（立即重练）
+      startReview('all');
+      guard = 0;
+      while (view.name === 'quiz' && guard++ < 50) {
+        const q = DATA.questions[session.qids[session.idx]];
+        answer('ABCD'.indexOf(q.answer));
+        if (view.name === 'quiz') nextQ();
+      }
+      out.step5 = { view: view.name, wrongKeys: Object.keys(S.wrong), reviewCorrect: S.stats.reviewCorrect };
+      document.title = 'AT:' + JSON.stringify(out);
+    } catch (e) {
+      document.title = 'ATERR:' + e.message + ' ' + (e.stack || '');
+    }
+  }, 80);
+}
+
+</script>
+</body>
+</html>
