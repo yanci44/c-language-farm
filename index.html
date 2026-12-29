@@ -409,12 +409,12 @@ let timerId = null;
 let lastRenderKey = '';
 
 /* ---------- 等级 / 徽章 ---------- */
-const LV_XP = [0, 80, 200, 380, 600, 900, 1300, 1800, 2400, 3200, 4200];
+const LV_XP = [0, 80, 200, 380, 600, 900, 1300, 1800, 2400, 3200];
 const LV_NAME = ['新手农夫', '播种学徒', '浇水能手', '除草专家', '丰收达人', '谷仓管家', '农场主', '金牌农夫', '田园大师', '传奇农夫'];
 function levelInfo(xp) {
   let lv = 0;
-  for (let i = 0; i < LV_XP.length; i++) if (xp >= LV_XP[i]) lv = i;
-  const cur = LV_XP[lv], next = LV_XP[lv + 1] || null;
+  for (let i = 0; i < LV_NAME.length; i++) if (xp >= LV_XP[i]) lv = i;
+  const cur = LV_XP[lv], next = lv + 1 < LV_NAME.length ? LV_XP[lv + 1] : null;
   return { lv: lv + 1, name: LV_NAME[lv], cur, next, pct: next ? Math.min(100, Math.round((xp - cur) / (next - cur) * 100)) : 100 };
 }
 
